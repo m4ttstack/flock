@@ -2,17 +2,29 @@ import Foundation
 
 /// Attributes a pasteboard change to the pane whose app just took a
 /// forwarded left-button release. An app that has claimed the mouse makes
-/// its own selection and copies it itself, and its OSC 52 write goes to
-/// herdr's TUI client rather than flock's attach, so no surface ever reports
-/// the copy: a pasteboard change count moving soon after the release is the
-/// only sign flock gets.
+/// its own selection and copies it itself. A herdr without the fork's
+/// clipboard relay sends its OSC 52 write only to herdr's TUI client, so no
+/// surface reports the copy: a pasteboard change count moving soon after the
+/// release is the only sign flock gets.
 public struct PaneAppCopyWatch: Sendable {
     /// Seconds after the release a change still counts as that pane's copy.
     public static let window: TimeInterval = 1.5
 
     private var armed: (pane: PaneID, baseline: Int, deadline: TimeInterval)?
+    private var recentReports: [(pane: PaneID, text: String, at: TimeInterval)] = []
 
     public init() {}
+
+    /// Whether a copy should be confirmed. A pane app on this Mac both runs
+    /// pbcopy and writes OSC 52, which herdr relays to the surface, so one
+    /// copy arrives twice: a repeat of the same text in the same pane within
+    /// `window` is that copy again.
+    public mutating func shouldReport(_ text: String, pane: PaneID, now: TimeInterval) -> Bool {
+        recentReports.removeAll { now - $0.at > Self.window }
+        if recentReports.contains(where: { $0.pane == pane && $0.text == text }) { return false }
+        recentReports.append((pane, text, now))
+        return true
+    }
 
     public var isArmed: Bool { armed != nil }
 

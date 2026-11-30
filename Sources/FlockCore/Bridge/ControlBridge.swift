@@ -312,6 +312,29 @@ public enum ControlBridge {
         ])
     }
 
+    /// The OSC 52 write for a herdr `terminal.clipboard` line, nil for
+    /// anything else. herdr sends a pane program's clipboard write to the
+    /// pane's session-control client as this line, never in a frame; written
+    /// into the surface's stream, it reaches libghostty's clipboard-write
+    /// callback the way a local program's OSC 52 would. Base64 that does not
+    /// decode is refused here, so the surface never sees a broken sequence.
+    /// Base64 bytes a clipboard write may carry. The sequence shares the PTY
+    /// channel's bound with frames, and overflowing it ends the bridge, so a
+    /// larger write is dropped instead.
+    static let clipboardLimit = 1 << 20
+
+    static func clipboardSequence(_ line: Data) -> Data? {
+        guard
+            let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+            object["type"] as? String == "terminal.clipboard",
+            let encoded = object["bytes"] as? String,
+            !encoded.isEmpty,
+            encoded.utf8.count <= clipboardLimit,
+            Data(base64Encoded: encoded) != nil
+        else { return nil }
+        return Data("\u{1B}]52;c;\(encoded)\u{07}".utf8)
+    }
+
     /// `nil` for anything that is not a well-formed, forwardable `terminal.*`
     /// control command read off the FIFO. Every `terminal.*` type forwards
     /// verbatim, `terminal.scroll` included: it mutates the pane's one
@@ -1484,6 +1507,14 @@ final class BridgeIO: @unchecked Sendable {
                 }
                 if ControlBridge.acceptsHostTheme(line) {
                     hostThemeAccepted(generation: generation)
+                    continue
+                }
+                if let sequence = ControlBridge.clipboardSequence(line) {
+                    stdoutLock.lock()
+                    let stillCurrent = herdrOutputGeneration == generation
+                    if stillCurrent { stdoutChannel.write(sequence) }
+                    stdoutLock.unlock()
+                    if !stillCurrent { return }
                     continue
                 }
                 // The pane app toggled mouse reporting: relay it to the app on

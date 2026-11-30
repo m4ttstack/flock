@@ -70,11 +70,16 @@ final class GhosttyHost {
                     changeCount: pasteboard.changeCount, now: ProcessInfo.processInfo.systemUptime
                 )
                 if let pane, let text = pasteboard.string(forType: .string), !text.isEmpty {
-                    self.onClipboardWrite?(text, pane)
+                    self.reportCopy(text, in: pane)
                 }
             }
             self?.appCopyPoll = nil
         }
+    }
+
+    func reportCopy(_ text: String, in paneID: PaneID) {
+        guard appCopyWatch.shouldReport(text, pane: paneID, now: ProcessInfo.processInfo.systemUptime) else { return }
+        onClipboardWrite?(text, paneID)
     }
 
     /// `ghostty_init` has to run before any other libghostty call, the config
@@ -499,7 +504,7 @@ private func ghosttyHostWriteClipboard(
     // its host) alive until the main actor gets to it.
     guard let session = ghosttySession(from: userdata) else { return }
     Task { @MainActor in
-        session.host.onClipboardWrite?(joined, session.paneID)
+        session.host.reportCopy(joined, in: session.paneID)
     }
 }
 

@@ -44,4 +44,25 @@ final class PaneAppCopyWatchTests: XCTestCase {
         var watch = PaneAppCopyWatch()
         XCTAssertNil(watch.observe(changeCount: 8, now: 10))
     }
+
+    func testOneCopyArrivingTwiceIsReportedOnce() {
+        var watch = PaneAppCopyWatch()
+        XCTAssertTrue(watch.shouldReport("hello", pane: pane, now: 10))
+        XCTAssertFalse(watch.shouldReport("hello", pane: pane, now: 10.4))
+    }
+
+    func testAReportFromAnotherPaneDoesNotHideARepeat() {
+        var watch = PaneAppCopyWatch()
+        XCTAssertTrue(watch.shouldReport("hello", pane: pane, now: 10))
+        XCTAssertTrue(watch.shouldReport("world", pane: other, now: 10.1))
+        XCTAssertFalse(watch.shouldReport("hello", pane: pane, now: 10.2))
+    }
+
+    func testOtherTextOtherPanesAndLaterCopiesAreReported() {
+        var watch = PaneAppCopyWatch()
+        XCTAssertTrue(watch.shouldReport("hello", pane: pane, now: 10))
+        XCTAssertTrue(watch.shouldReport("world", pane: pane, now: 10.1))
+        XCTAssertTrue(watch.shouldReport("world", pane: other, now: 10.2))
+        XCTAssertTrue(watch.shouldReport("world", pane: other, now: 10.2 + PaneAppCopyWatch.window + 0.01))
+    }
 }
