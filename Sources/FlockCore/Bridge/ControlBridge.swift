@@ -318,12 +318,18 @@ public enum ControlBridge {
     /// into the surface's stream, it reaches libghostty's clipboard-write
     /// callback the way a local program's OSC 52 would. Base64 that does not
     /// decode is refused here, so the surface never sees a broken sequence.
+    /// Base64 bytes a clipboard write may carry. The sequence shares the PTY
+    /// channel's bound with frames, and overflowing it ends the bridge, so a
+    /// larger write is dropped instead.
+    static let clipboardLimit = 1 << 20
+
     static func clipboardSequence(_ line: Data) -> Data? {
         guard
             let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
             object["type"] as? String == "terminal.clipboard",
             let encoded = object["bytes"] as? String,
             !encoded.isEmpty,
+            encoded.utf8.count <= clipboardLimit,
             Data(base64Encoded: encoded) != nil
         else { return nil }
         return Data("\u{1B}]52;c;\(encoded)\u{07}".utf8)

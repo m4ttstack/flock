@@ -278,6 +278,12 @@ final class ControlBridgeTests: XCTestCase {
         XCTAssertEqual(sequence, Data("\u{1B}]52;c;dGVzdA==\u{07}".utf8))
     }
 
+    func testClipboardSequenceRefusesAWriteOverTheLimit() {
+        let encoded = String(repeating: "A", count: ControlBridge.clipboardLimit + 4)
+        XCTAssertNil(ControlBridge.clipboardSequence(
+            Data(#"{"type":"terminal.clipboard","bytes":"\#(encoded)"}"#.utf8)))
+    }
+
     func testClipboardSequenceRefusesOtherAndBrokenRecords() {
         XCTAssertNil(ControlBridge.clipboardSequence(Data(#"{"type":"terminal.clipboard","bytes":"not base64!"}"#.utf8)))
         XCTAssertNil(ControlBridge.clipboardSequence(Data(#"{"type":"terminal.clipboard","bytes":""}"#.utf8)))

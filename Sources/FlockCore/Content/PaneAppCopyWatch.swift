@@ -11,7 +11,7 @@ public struct PaneAppCopyWatch: Sendable {
     public static let window: TimeInterval = 1.5
 
     private var armed: (pane: PaneID, baseline: Int, deadline: TimeInterval)?
-    private var lastReport: (pane: PaneID, text: String, at: TimeInterval)?
+    private var recentReports: [(pane: PaneID, text: String, at: TimeInterval)] = []
 
     public init() {}
 
@@ -20,10 +20,9 @@ public struct PaneAppCopyWatch: Sendable {
     /// copy arrives twice: a repeat of the same text in the same pane within
     /// `window` is that copy again.
     public mutating func shouldReport(_ text: String, pane: PaneID, now: TimeInterval) -> Bool {
-        if let last = lastReport, last.pane == pane, last.text == text, now - last.at <= Self.window {
-            return false
-        }
-        lastReport = (pane, text, now)
+        recentReports.removeAll { now - $0.at > Self.window }
+        if recentReports.contains(where: { $0.pane == pane && $0.text == text }) { return false }
+        recentReports.append((pane, text, now))
         return true
     }
 

@@ -51,6 +51,13 @@ final class PaneAppCopyWatchTests: XCTestCase {
         XCTAssertFalse(watch.shouldReport("hello", pane: pane, now: 10.4))
     }
 
+    func testAReportFromAnotherPaneDoesNotHideARepeat() {
+        var watch = PaneAppCopyWatch()
+        XCTAssertTrue(watch.shouldReport("hello", pane: pane, now: 10))
+        XCTAssertTrue(watch.shouldReport("world", pane: other, now: 10.1))
+        XCTAssertFalse(watch.shouldReport("hello", pane: pane, now: 10.2))
+    }
+
     func testOtherTextOtherPanesAndLaterCopiesAreReported() {
         var watch = PaneAppCopyWatch()
         XCTAssertTrue(watch.shouldReport("hello", pane: pane, now: 10))
