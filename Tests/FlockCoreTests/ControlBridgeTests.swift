@@ -270,6 +270,21 @@ final class ControlBridgeTests: XCTestCase {
         XCTAssertNil(ControlBridge.encodeMouseCaptureStatus(Data("{not json".utf8)))
     }
 
+    // MARK: - clipboardSequence (herdr clipboard record -> surface OSC 52)
+
+    func testClipboardSequenceWrapsTheRecordInOSC52() throws {
+        let sequence = try XCTUnwrap(ControlBridge.clipboardSequence(
+            Data(#"{"type":"terminal.clipboard","bytes":"dGVzdA=="}"#.utf8)))
+        XCTAssertEqual(sequence, Data("\u{1B}]52;c;dGVzdA==\u{07}".utf8))
+    }
+
+    func testClipboardSequenceRefusesOtherAndBrokenRecords() {
+        XCTAssertNil(ControlBridge.clipboardSequence(Data(#"{"type":"terminal.clipboard","bytes":"not base64!"}"#.utf8)))
+        XCTAssertNil(ControlBridge.clipboardSequence(Data(#"{"type":"terminal.clipboard","bytes":""}"#.utf8)))
+        XCTAssertNil(ControlBridge.clipboardSequence(Data(#"{"type":"terminal.frame","bytes":"dGVzdA=="}"#.utf8)))
+        XCTAssertNil(ControlBridge.clipboardSequence(Data("{not json".utf8)))
+    }
+
     func testParseForwardableControlCommandRejectsMalformedJSON() {
         XCTAssertNil(ControlBridge.parseForwardableControlCommand(Data("{not json".utf8)))
     }
