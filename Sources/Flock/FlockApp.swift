@@ -960,21 +960,15 @@ struct FlockApp: App {
     }
 }
 
-/// Marks its window, per window, while it is not key, so typing that would
-/// land elsewhere is visible.
+/// Tells its content, per window, whether its window is key, so the focused
+/// pane can say when typing would land elsewhere.
 private struct KeyWindowTracking<Content: View>: View {
     @ViewBuilder let content: Content
-    @Environment(ThemeStore.self) private var themeStore
     @State private var isKey = true
 
     var body: some View {
         content
-            .overlay {
-                if !isKey {
-                    NotFocusedCue(theme: themeStore.active).transition(.opacity)
-                }
-            }
-            .animation(.easeOut(duration: 0.15), value: isKey)
+            .environment(\.windowTakesKeys, isKey)
             .background(WindowKeyReporter { isKey = $0 })
     }
 }
