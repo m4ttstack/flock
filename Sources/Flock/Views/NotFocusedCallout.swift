@@ -34,6 +34,11 @@ struct NotFocusedCallout: View {
         // cursor block fill it in the label's colour, which swallows the tip.
         let start = cursor.minX + CGFloat(textCellsFromCursor + 2) * cursor.width
         let x = max(min(start, bounds.width - width - Self.edgeInset), Self.edgeInset)
+        // Pulled back from the edge it would cover the cursor and its text,
+        // so it takes the next row instead, or the one above on the last.
+        let fits = x >= start
+        let y = fits ? cursor.minY
+            : cursor.maxY + cursor.height <= bounds.height ? cursor.maxY : cursor.minY - cursor.height
         HStack(spacing: 0) {
             PowerlineTip()
                 .fill(theme.yellow)
@@ -51,7 +56,7 @@ struct NotFocusedCallout: View {
         }
         .fixedSize()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .offset(x: x, y: cursor.minY)
+        .offset(x: x, y: y)
         .frame(width: bounds.width, height: bounds.height, alignment: .topLeading)
         .allowsHitTesting(false)
     }

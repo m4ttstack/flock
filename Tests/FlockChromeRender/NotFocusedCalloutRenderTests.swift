@@ -115,9 +115,12 @@ final class NotFocusedCalloutRenderTests: XCTestCase {
         assertStarts(box, atColumn: 14)
     }
 
-    func testAtTheRightEdgeItStaysInsideThePane() async throws {
+    func testAtTheRightEdgeItTakesTheNextRowInsideThePane() async throws {
         let box = try paintedBox(await render(Probe(theme: .tokyoNight, cursorColumn: 50, textCells: 0), name: "edge"))
+        let cursor = CGRect(origin: CGPoint(x: 50 * Self.cell.width, y: 20), size: Self.cell)
         XCTAssertLessThanOrEqual(box.maxX, Self.paneSize.width - 3, "the label ran off the pane: \(box)")
         XCTAssertGreaterThan(box.width, 80, "the label was squeezed: \(box)")
+        XCTAssertFalse(box.insetBy(dx: 0.5, dy: 0.5).intersects(cursor), "the label covers the cursor: \(box)")
+        XCTAssertEqual(box.minY, cursor.maxY, accuracy: 1, "the label did not take the next row: \(box)")
     }
 }
