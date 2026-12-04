@@ -960,15 +960,21 @@ struct FlockApp: App {
     }
 }
 
-/// Tells its content whether its window is key, per window, so a pane's focus
-/// look can say where keystrokes go.
+/// Marks its window, per window, while it is not key, so typing that would
+/// land elsewhere is visible.
 private struct KeyWindowTracking<Content: View>: View {
     @ViewBuilder let content: Content
+    @Environment(ThemeStore.self) private var themeStore
     @State private var isKey = true
 
     var body: some View {
         content
-            .environment(\.windowTakesKeys, isKey)
+            .overlay {
+                if !isKey {
+                    NotFocusedCue(theme: themeStore.active).transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: isKey)
             .background(WindowKeyReporter { isKey = $0 })
     }
 }
