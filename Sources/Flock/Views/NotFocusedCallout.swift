@@ -32,7 +32,7 @@ struct NotFocusedCallout: View {
     var body: some View {
         let x = max(min(cursor.minX, bounds.width - width - Self.edgeInset), Self.edgeInset)
         HStack(spacing: 0) {
-            HStack(spacing: max(cursor.width * 0.7, 5)) {
+            HStack(spacing: max(cursor.width * 1.2, 9)) {
                 icon
                 Text("Click to focus")
             }
