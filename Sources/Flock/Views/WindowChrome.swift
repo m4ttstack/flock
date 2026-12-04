@@ -313,3 +313,47 @@ final class WindowButtonCentering {
         return containerIsFlipped ? top : containerHeight - top - buttonHeight
     }
 }
+
+/// Reports whether this view's window is key, now and on every change.
+struct WindowKeyReporter: NSViewRepresentable {
+    let report: (Bool) -> Void
+
+    final class Probe: NSView {
+        var report: (Bool) -> Void = { _ in }
+        nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
+
+        deinit {
+            observers.forEach(NotificationCenter.default.removeObserver)
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            guard let window else { return }
+            observers = [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification].map { name in
+                NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.send() }
+                }
+            }
+            // Mounting can land inside a SwiftUI update, where state must
+            // not change.
+            Task { @MainActor [weak self] in self?.send() }
+        }
+
+        func send() {
+            guard let window else { return }
+            report(window.isKeyWindow)
+        }
+    }
+
+    func makeNSView(context: Context) -> Probe {
+        let probe = Probe(frame: .zero)
+        probe.report = report
+        return probe
+    }
+
+    func updateNSView(_ nsView: Probe, context: Context) {
+        nsView.report = report
+    }
+}

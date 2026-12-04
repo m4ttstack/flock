@@ -380,12 +380,14 @@ struct FlockApp: App {
                 }
             )
         } else {
-            MainWindow(
-                viewModel: viewModel,
-                sessionLabel: session.address.label,
-                herdrBuildStore: herdrBuildStore,
-                machineNotice: machineNotice
-            )
+            KeyWindowTracking {
+                MainWindow(
+                    viewModel: viewModel,
+                    sessionLabel: session.address.label,
+                    herdrBuildStore: herdrBuildStore,
+                    machineNotice: machineNotice
+                )
+            }
             .environment(\.machineFolderLister, machineFolderLister)
         }
     }
@@ -955,5 +957,18 @@ struct FlockApp: App {
             return nil
         }
         return .seconds(seconds)
+    }
+}
+
+/// Tells its content whether its window is key, per window, so a pane's focus
+/// look can say where keystrokes go.
+private struct KeyWindowTracking<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var isKey = true
+
+    var body: some View {
+        content
+            .environment(\.windowTakesKeys, isKey)
+            .background(WindowKeyReporter { isKey = $0 })
     }
 }

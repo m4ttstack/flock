@@ -76,6 +76,9 @@ private struct PaneCornerRadiiKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
+    /// False while the window is not key: typing would go elsewhere.
+    @Entry var windowTakesKeys = true
+
     var paneCornerRadii: RectangleCornerRadii {
         get { self[PaneCornerRadiiKey.self] }
         set { self[PaneCornerRadiiKey.self] = newValue }
@@ -124,6 +127,7 @@ struct PaneCellView: View {
     @Environment(\.paneCellRole) private var role
     @Environment(\.paneLayoutStyle) private var layoutStyle
     @Environment(\.paneCornerRadii) private var cornerRadii
+    @Environment(\.windowTakesKeys) private var windowTakesKeys
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WorkspaceIdentityStore.self) private var identity: WorkspaceIdentityStore?
     @Environment(BoardStore.self) private var board: BoardStore?
@@ -263,8 +267,8 @@ struct PaneCellView: View {
             // An agent arriving grows the header from compact to full, and
             // leaving shrinks it back, rather than jumping.
             .animation(focusFade, value: isCompact)
-            .overlay(alignment: .topLeading) { title.opacity(headerOpacity).animation(focusFade, value: isFocused) }
-            .overlay(alignment: .topTrailing) { legendControls.opacity(headerOpacity).animation(focusFade, value: isFocused) }
+            .overlay(alignment: .topLeading) { title.opacity(headerOpacity).animation(focusFade, value: showsFocus) }
+            .overlay(alignment: .topTrailing) { legendControls.opacity(headerOpacity).animation(focusFade, value: showsFocus) }
             // Last, so a long title running under it never takes its press.
             .overlay(alignment: .top) { if role == .canvas { grip.opacity(headerOpacity) } }
             // While rearranging a drag starts from ANY point on the pane,
@@ -427,7 +431,7 @@ struct PaneCellView: View {
             // On the box, not the surface: a surface holds whole cells, so it
             // can stop short of the pane's edge by part of a row.
             .overlay(alignment: .bottom) { launcherStrip }
-            .overlay { focusWash.animation(.easeOut(duration: ChromeMetrics.Pane.Focus.transitionDuration), value: isFocused) }
+            .overlay { focusWash.animation(.easeOut(duration: ChromeMetrics.Pane.Focus.transitionDuration), value: showsFocus) }
             .clipShape(boxShape)
             // The track spans the content area, so the two paddings are the
             // box's own (asymmetric) content insets: a symmetric one would
@@ -469,6 +473,11 @@ struct PaneCellView: View {
 
     private var isCompact: Bool { compactHeader ?? PaneChrome.isCompact(agent: pane.agent) }
 
+    /// The focused pane looks focused only while its window takes the
+    /// keystrokes, so a Flock sitting behind another app shows no pane ready
+    /// for typing.
+    private var showsFocus: Bool { isFocused && windowTakesKeys }
+
     private var focusFade: Animation { .easeOut(duration: ChromeMetrics.Pane.Focus.transitionDuration) }
 
     private var dimness: Double { appearance?.dimness ?? PaneAppearanceStore.standardDimness }
@@ -487,7 +496,7 @@ struct PaneCellView: View {
         }
         switch focusStyle {
         case .brighterBorder:
-            if isFocused { return (theme.hairFocus, ChromeMetrics.ruleWidth) }
+            if showsFocus { return (theme.hairFocus, ChromeMetrics.ruleWidth) }
             return isEdgeToEdge ? nil : (theme.hair, ChromeMetrics.ruleWidth)
         case .dimOthers, .drainColour, .quietChrome:
             return isEdgeToEdge ? nil : (theme.hair, ChromeMetrics.ruleWidth)
@@ -501,12 +510,12 @@ struct PaneCellView: View {
     /// Dim others and drain colour shade the whole box, line included;
     /// quiet chrome leaves the box alone and fades the line here instead.
     private var statusLineOpacity: Double {
-        guard !rearrangeMode.active, !isFocused, focusStyle == .quietChrome else { return 1 }
+        guard !rearrangeMode.active, !showsFocus, focusStyle == .quietChrome else { return 1 }
         return ChromeMetrics.Pane.Focus.chromeFadeOpacity
     }
 
     private var headerOpacity: Double {
-        guard !rearrangeMode.active, !isFocused else { return 1 }
+        guard !rearrangeMode.active, !showsFocus else { return 1 }
         switch focusStyle {
         case .quietChrome: return ChromeMetrics.Pane.Focus.chromeFadeOpacity
         // The header draws above the box's veil, so it fades by the veil's
@@ -520,7 +529,7 @@ struct PaneCellView: View {
     /// toward its own ground, which lowers contrast where black would only
     /// darken; drain colour also drains some colour.
     private var surfaceShade: SurfaceShade {
-        guard !rearrangeMode.active, !isFocused else { return .none }
+        guard !rearrangeMode.active, !showsFocus else { return .none }
         let ground = NSColor(theme.pane).cgColor
         switch focusStyle {
         case .dimOthers: return SurfaceShade(drain: 0, veil: dimness, ground: ground)
@@ -556,7 +565,7 @@ struct PaneCellView: View {
             // runs both ways.
             case .dimOthers, .drainColour:
                 chromeVeil
-            case .lift where isFocused:
+            case .lift where showsFocus:
                 theme.textStrong.opacity(ChromeMetrics.Pane.Focus.liftWashOpacity).allowsHitTesting(false)
             default:
                 EmptyView()
@@ -636,7 +645,7 @@ struct PaneCellView: View {
             .font(shown == nil ? ChromeType.paneTitlePlace : ChromeType.paneTitle)
             // A shell's own prompt already says where it is, so its compact
             // header leaves the place out rather than repeat it.
-            .foregroundStyle(shown == nil ? (isCompact ? Color.clear : theme.textLabel) : isFocused ? theme.textStrong : theme.textDim)
+            .foregroundStyle(shown == nil ? (isCompact ? Color.clear : theme.textLabel) : showsFocus ? theme.textStrong : theme.textDim)
             .lineLimit(1)
             .frame(height: ChromeMetrics.PaneBar.rowHeight)
             .contentShape(Rectangle())
@@ -688,7 +697,7 @@ struct PaneCellView: View {
                 if ghosttySurface?.programHasMouse == true { mouseBadge }
                 rtButton
             }
-            .opacity(isFocused ? 1 : ChromeMetrics.Pane.Focus.unfocusedToolOpacity)
+            .opacity(showsFocus ? 1 : ChromeMetrics.Pane.Focus.unfocusedToolOpacity)
             if chatButtonAppearance != .absent { chatButton }
         }
         .frame(height: ChromeMetrics.PaneBar.rowHeight)
