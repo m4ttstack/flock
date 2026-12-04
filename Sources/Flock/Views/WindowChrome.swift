@@ -313,3 +313,58 @@ final class WindowButtonCentering {
         return containerIsFlipped ? top : containerHeight - top - buttonHeight
     }
 }
+
+/// Reports whether this view's window takes the keyboard, now and on every
+/// change: it is key, or one of the app's panels (a popover, a picker) is,
+/// which the user opened from it on purpose.
+struct WindowKeyReporter: NSViewRepresentable {
+    let report: (Bool) -> Void
+
+    final class Probe: NSView {
+        var report: (Bool) -> Void = { _ in }
+        nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
+
+        deinit {
+            observers.forEach(NotificationCenter.default.removeObserver)
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            guard window != nil else { return }
+            let names: [Notification.Name] = [
+                NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification,
+                NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification,
+            ]
+            observers = names.map { name in
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.sendSoon() }
+                }
+            }
+            sendSoon()
+        }
+
+        /// Key moves in two steps, the window resigning before a panel
+        /// becomes key, and mounting can land inside a SwiftUI update, where
+        /// state must not change: both settle by the next turn.
+        private func sendSoon() {
+            Task { @MainActor [weak self] in self?.send() }
+        }
+
+        private func send() {
+            guard let window else { return }
+            report(window.isKeyWindow || (NSApp.isActive && NSApp.keyWindow is NSPanel))
+        }
+    }
+
+    func makeNSView(context: Context) -> Probe {
+        let probe = Probe(frame: .zero)
+        probe.report = report
+        return probe
+    }
+
+    func updateNSView(_ nsView: Probe, context: Context) {
+        nsView.report = report
+    }
+}

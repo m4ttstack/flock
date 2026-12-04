@@ -66,7 +66,10 @@ struct GhosttyPaneTerminalView: View {
     @State private var findBarFrame: CGRect?
     @State private var linkChipSize: (link: PaneLink, size: CGSize)?
 
+    @Environment(\.windowTakesKeys) private var windowTakesKeys
+
     private static let space = "flock.pane.terminal"
+    private static let calloutRefresh: TimeInterval = 0.5
 
     init(
         surface: any GhosttyPaneSurface, grid: PTYSize, theme: Theme, isFocused: Bool, shade: SurfaceShade = .none,
@@ -164,6 +167,27 @@ struct GhosttyPaneTerminalView: View {
                 value: session?.linkChip.chip
             )
         }
+        .overlay {
+            if isFocused, !windowTakesKeys, let session {
+                // The cursor moves under streaming output with no event to
+                // watch, so the callout follows it by polling.
+                TimelineView(.periodic(from: .now, by: Self.calloutRefresh)) { _ in
+                    GeometryReader { proxy in
+                        if let cursor = session.cursorCell() {
+                            NotFocusedCallout(
+                                theme: theme,
+                                cursor: cursor,
+                                textCellsFromCursor: session.textCellsFromCursor() ?? 0,
+                                bounds: proxy.size,
+                                fontSizePoints: fontSizePoints
+                            )
+                        }
+                    }
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: windowTakesKeys)
         .coordinateSpace(name: Self.space)
         .onAppear { bind() }
         .onChange(of: conversation) { bind() }
