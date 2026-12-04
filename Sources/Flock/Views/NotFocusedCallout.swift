@@ -14,7 +14,7 @@ struct NotFocusedCallout: View {
     /// The cursor cell in the surface's points, origin top-left.
     let cursor: CGRect
     /// Cells of text from the cursor to the end of its row: the label starts
-    /// a cell past them rather than covering them.
+    /// past them rather than covering them.
     let textCellsFromCursor: Int
     let bounds: CGSize
     let fontSizePoints: Double
@@ -30,7 +30,9 @@ struct NotFocusedCallout: View {
     private static let mouseClick = GlyphOutline("\u{F0CFD}", face: TerminalFont.face)
 
     var body: some View {
-        let start = cursor.minX + (textCellsFromCursor > 0 ? CGFloat(textCellsFromCursor + 1) * cursor.width : 0)
+        // The cursor's own cell stays clear: programs that draw their own
+        // cursor block fill it in the label's colour, which swallows the tip.
+        let start = cursor.minX + CGFloat(textCellsFromCursor + 1) * cursor.width
         let x = max(min(start, bounds.width - width - Self.edgeInset), Self.edgeInset)
         HStack(spacing: 0) {
             PowerlineTip()
