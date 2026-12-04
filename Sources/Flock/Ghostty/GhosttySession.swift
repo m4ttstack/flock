@@ -342,16 +342,26 @@ final class GhosttySession {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
+    /// The cursor's cell in the surface's points, origin top-left. The IME
+    /// point's x is the cell's middle, its y the cell's bottom, and its width
+    /// that of the text being composed.
+    func cursorCell() -> CGRect? {
+        guard let surface, let point = imeCursorRect(), point.height > 0, scale > 0 else { return nil }
+        let size = ghostty_surface_size(surface)
+        guard size.cell_width_px > 0 else { return nil }
+        let width = CGFloat(size.cell_width_px) / scale
+        return CGRect(x: point.minX - width / 2, y: point.minY - point.height, width: width, height: point.height)
+    }
+
     /// Cells of text from the cursor to the end of its row, 0 when the rest
     /// of the row is blank: programs that hide the cursor park it anywhere,
     /// often on text.
     func textCellsFromCursor() -> Int? {
-        guard let surface, let cursor = imeCursorRect(), cursor.width > 0, cursor.height > 0 else { return nil }
+        guard let surface, let cursor = cursorCell() else { return nil }
         let size = ghostty_surface_size(surface)
-        // The surface's padding is under a cell, so flooring finds the cell;
-        // the point's y is the cell's bottom edge.
+        // The surface's padding is under a cell, so flooring finds the cell.
         let column = Int(cursor.minX / cursor.width)
-        let row = Int(cursor.minY / cursor.height) - 1
+        let row = Int(cursor.minY / cursor.height)
         guard row >= 0, row < Int(size.rows), column >= 0, column < Int(size.columns) else { return nil }
         let selection = ghostty_selection_s(
             top_left: ghostty_point_s(

@@ -173,16 +173,12 @@ struct GhosttyPaneTerminalView: View {
                 // watch, so the callout follows it by polling.
                 TimelineView(.periodic(from: .now, by: Self.calloutRefresh)) { _ in
                     GeometryReader { proxy in
-                        if let cursor = session.imeCursorRect() {
+                        if let cursor = session.cursorCell() {
                             let text = session.textCellsFromCursor() ?? 0
                             let stepPast = text > 0 ? CGFloat(text + 1) * cursor.width : 0
-                            // libghostty's y is the cursor's bottom edge.
                             NotFocusedCallout(
                                 theme: theme,
-                                cursor: CGRect(
-                                    x: cursor.minX + stepPast, y: cursor.minY - cursor.height,
-                                    width: cursor.width, height: cursor.height
-                                ),
+                                cursor: cursor.offsetBy(dx: stepPast, dy: 0),
                                 bounds: proxy.size,
                                 fontSizePoints: fontSizePoints
                             )
