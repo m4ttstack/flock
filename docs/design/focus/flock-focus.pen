@@ -99300,6 +99300,2116 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "dPplR",
+      "x": 0,
+      "y": 31000,
+      "name": "H · At the cursor, close up",
+      "fill": "#0C0D11",
+      "cornerRadius": 16,
+      "layout": "vertical",
+      "gap": 40,
+      "padding": 48,
+      "children": [
+        {
+          "type": "frame",
+          "id": "CL1J7",
+          "name": "Header",
+          "layout": "vertical",
+          "gap": 8,
+          "children": [
+            {
+              "type": "text",
+              "id": "EQtDT",
+              "name": "Title",
+              "fill": "#F2F3F7",
+              "content": "H · At the cursor, close up",
+              "fontFamily": "Inter",
+              "fontSize": 34,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "XRLtN",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1340,
+              "content": "The prompt row at real proportions, so the treatment can be judged at the size you'll see it. The cursor is hollow in every option, as it is when another app is in front.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ykY7a",
+          "name": "H1 · Placeholder text in the input",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "zeP04",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "H1 · Placeholder text in the input",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "p4EqoO",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1300,
+              "content": "Dim italic text right after the cursor, the way an empty input shows a placeholder. Nothing drawn on top; it reads as part of the terminal.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "T7rWFh",
+              "name": "Pair",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "DDFoY",
+                  "name": "Dark",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#191A22",
+                  "cornerRadius": 10,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "prMPA",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#D7775A",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "yjxhr",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "u91U9",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#D0D2DC",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ucnEC",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#D0D2DC",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "f6baI",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "D2dWbI",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "zdZJi",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#BB9AF7",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hbU8b",
+                      "x": 59,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "not focused · click to type",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal",
+                      "fontStyle": "italic"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ytDhk",
+                  "name": "Light",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#F6F6F8",
+                  "cornerRadius": 10,
+                  "stroke": "#00000021",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "QdlTD",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#C2552F",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "WzIiR",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "IM6ll",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#2D2D2E",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "jP1Hv",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#2D2D2E",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "SAagi",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "OdMR8",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "vN3Yo",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#7847BD",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "nvAIc",
+                      "x": 59,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "not focused · click to type",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal",
+                      "fontStyle": "italic"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ohaE1",
+          "name": "H2 · Outlined chip",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "wT0PS",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "H2 · Outlined chip",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "e5BZb",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1300,
+              "content": "A small chip with a hairline outline and no fill, label in the dim text colour. Quiet, tidy, clearly UI rather than terminal output.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "sNq1J",
+              "name": "Pair",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "HgRwb",
+                  "name": "Dark",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#191A22",
+                  "cornerRadius": 10,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "O9OlF",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#D7775A",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "JTwOc",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "puuuT",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#D0D2DC",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "KPa7c",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#D0D2DC",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "tSqv4",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "MSeCt",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "UATyJ",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#BB9AF7",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wXTCk",
+                      "x": 59,
+                      "y": 77,
+                      "name": "Chip",
+                      "height": 22,
+                      "cornerRadius": 6,
+                      "stroke": "#FFFFFF24",
+                      "strokeWidth": 1,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        9
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "UH7oN",
+                          "name": "keyboard",
+                          "width": 12,
+                          "height": 12,
+                          "icon": "keyboard",
+                          "library": "lucide",
+                          "fill": "#7E839C"
+                        },
+                        {
+                          "type": "text",
+                          "id": "sVfb0",
+                          "name": "Label",
+                          "fill": "#7E839C",
+                          "content": "Not focused · click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dY2JD",
+                  "name": "Light",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#F6F6F8",
+                  "cornerRadius": 10,
+                  "stroke": "#00000021",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "OdZv4",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#C2552F",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "huUbR",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "zv9P2",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#2D2D2E",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ceZqe",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#2D2D2E",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "bRCpp",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "lDCvw",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "c9gAn",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#7847BD",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c59qR",
+                      "x": 59,
+                      "y": 77,
+                      "name": "Chip",
+                      "height": 22,
+                      "cornerRadius": 6,
+                      "stroke": "#00000021",
+                      "strokeWidth": 1,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        9
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "M84d7",
+                          "name": "keyboard",
+                          "width": 12,
+                          "height": 12,
+                          "icon": "keyboard",
+                          "library": "lucide",
+                          "fill": "#7A7B80"
+                        },
+                        {
+                          "type": "text",
+                          "id": "E84Yw",
+                          "name": "Label",
+                          "fill": "#7A7B80",
+                          "content": "Not focused · click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "MYNey",
+          "name": "H3 · The cursor becomes the label",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "keknO",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "H3 · The cursor becomes the label",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "Ine31",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1300,
+              "content": "The block cursor itself stretches into a pill that says click to type, in the cursor's own colour. The thing you watch while typing is the thing that tells you.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "WijX8",
+              "name": "Pair",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Z3HSuF",
+                  "name": "Dark",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#191A22",
+                  "cornerRadius": 10,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "QcRUk",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#D7775A",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "mgETs",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "E5zu2",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#D0D2DC",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "GFJ48",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "enabled": false,
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#D0D2DC",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "SKMR1",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "IBdxs",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "l9pCj",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#BB9AF7",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UYcpb",
+                      "x": 40,
+                      "y": 78,
+                      "name": "Cursor label",
+                      "height": 20,
+                      "fill": "#D0D2DC",
+                      "cornerRadius": 3,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "IOuFu",
+                          "name": "Label",
+                          "fill": "#191A22",
+                          "content": "click to type",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "O6gBYA",
+                  "name": "Light",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#F6F6F8",
+                  "cornerRadius": 10,
+                  "stroke": "#00000021",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "A21ay",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#C2552F",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ScHxz",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "L2EEM",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#2D2D2E",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "VTl94",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "enabled": false,
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#2D2D2E",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "fmLE5",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "XPrDr",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VyCk3",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#7847BD",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kimjl",
+                      "x": 40,
+                      "y": 78,
+                      "name": "Cursor label",
+                      "height": 20,
+                      "fill": "#2D2D2E",
+                      "cornerRadius": 3,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "I2kY9",
+                          "name": "Label",
+                          "fill": "#F6F6F8",
+                          "content": "click to type",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "qk5IL",
+          "name": "H4 · Row band with the note at the end",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "JmfPV",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "H4 · Row band with the note at the end",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "zAQ4h",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1300,
+              "content": "The whole prompt row takes a faint band, with Not focused · click to type set at the far right of the row. Marks the line you'd type on without touching the cursor.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "NJR4q",
+              "name": "Pair",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Q7BIFi",
+                  "name": "Dark",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#191A22",
+                  "cornerRadius": 10,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FqXqi",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#D7775A",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "utXXn",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "b5iee",
+                      "x": 0,
+                      "y": 72,
+                      "name": "Band",
+                      "fill": "#FFFFFF12",
+                      "width": 640,
+                      "height": 32
+                    },
+                    {
+                      "type": "text",
+                      "id": "SRVc6",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#D0D2DC",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "iOWos",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#D0D2DC",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ekFvX",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "gBLiu",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p0sLDz",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#BB9AF7",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IxxbQ",
+                      "x": 420,
+                      "y": 79,
+                      "name": "Note",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "YQFNs",
+                          "name": "keyboard",
+                          "width": 12,
+                          "height": 12,
+                          "icon": "keyboard",
+                          "library": "lucide",
+                          "fill": "#7E839C"
+                        },
+                        {
+                          "type": "text",
+                          "id": "NJCFb",
+                          "name": "Label",
+                          "fill": "#7E839C",
+                          "content": "Not focused · click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "u36RT",
+                  "name": "Light",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#F6F6F8",
+                  "cornerRadius": 10,
+                  "stroke": "#00000021",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Y60oLX",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#C2552F",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "MA6t7",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "g0Mkt",
+                      "x": 0,
+                      "y": 72,
+                      "name": "Band",
+                      "fill": "#0000000A",
+                      "width": 640,
+                      "height": 32
+                    },
+                    {
+                      "type": "text",
+                      "id": "btnrx",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#2D2D2E",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ZS4qV",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#2D2D2E",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "eVtQk",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "cMh7R",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "vwGVn",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#7847BD",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BwAK2",
+                      "x": 420,
+                      "y": 79,
+                      "name": "Note",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "l50vuT",
+                          "name": "keyboard",
+                          "width": 12,
+                          "height": 12,
+                          "icon": "keyboard",
+                          "library": "lucide",
+                          "fill": "#7A7B80"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fgNUz",
+                          "name": "Label",
+                          "fill": "#7A7B80",
+                          "content": "Not focused · click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "vGa9L",
+          "name": "H5 · Keycap",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "q36jy",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "H5 · Keycap",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "C0l6V",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1300,
+              "content": "A single keycap-styled chip, like a shortcut hint in a menu: raised, rounded, neutral. Says 'press here to type' in Flock's own keycap vocabulary from the launcher strip.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "fVJCV",
+              "name": "Pair",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "G3355K",
+                  "name": "Dark",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#191A22",
+                  "cornerRadius": 10,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pR50c",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#D7775A",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "kLe7s",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "Smx9g",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#D0D2DC",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "A8OPU",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#D0D2DC",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "YdCgY",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "D5o31",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "x3lUEk",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#BB9AF7",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r9hyq8",
+                      "x": 59,
+                      "y": 76,
+                      "name": "Keycap",
+                      "height": 22,
+                      "fill": "#262835",
+                      "cornerRadius": 5,
+                      "stroke": "#FFFFFF24",
+                      "strokeWidth": {
+                        "top": 1,
+                        "right": 1,
+                        "bottom": 2,
+                        "left": 1
+                      },
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mqflU",
+                          "name": "Label",
+                          "fill": "#D0D2DC",
+                          "content": "click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 11.5,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "rSvLD",
+                      "x": 163,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "not focused",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "fontStyle": "italic"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ITsO7",
+                  "name": "Light",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#F6F6F8",
+                  "cornerRadius": 10,
+                  "stroke": "#00000021",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CilFY",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#C2552F",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "xl2kp",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "OcUst",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#2D2D2E",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "j6zPSt",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#2D2D2E",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "VSDfg",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "mBqSY",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "X3YTD",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#7847BD",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A1Kuc",
+                      "x": 59,
+                      "y": 76,
+                      "name": "Keycap",
+                      "height": 22,
+                      "fill": "#E4E5E9",
+                      "cornerRadius": 5,
+                      "stroke": "#00000021",
+                      "strokeWidth": {
+                        "top": 1,
+                        "right": 1,
+                        "bottom": 2,
+                        "left": 1
+                      },
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Itfe1",
+                          "name": "Label",
+                          "fill": "#2D2D2E",
+                          "content": "click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 11.5,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "N7sTx",
+                      "x": 163,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "not focused",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "fontStyle": "italic"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ay5fm",
+          "name": "H6 · Dim pill, no pointer",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "mFyKm",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "H6 · Dim pill, no pointer",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "U6DQ9",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1300,
+              "content": "A soft filled pill in the chip grey, sitting beside the cursor with no arrow. Lower contrast than the white callout, but a solid shape so it doesn't get lost.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "R29ZC9",
+              "name": "Pair",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IozAT",
+                  "name": "Dark",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#191A22",
+                  "cornerRadius": 10,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Is00n",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#D7775A",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Q82mv",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "GCpH3",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#D0D2DC",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "OUBra",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#D0D2DC",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "gO4fD",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "iY212",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "voRN1",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#BB9AF7",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o8S687",
+                      "x": 59,
+                      "y": 77,
+                      "name": "Pill",
+                      "height": 22,
+                      "fill": "#262835",
+                      "cornerRadius": 999,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "l5oMVd",
+                          "name": "keyboard",
+                          "width": 12,
+                          "height": 12,
+                          "icon": "keyboard",
+                          "library": "lucide",
+                          "fill": "#7E839C"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Zox0L",
+                          "name": "Label",
+                          "fill": "#D0D2DC",
+                          "content": "Not focused",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "McABn",
+                          "name": "Hint",
+                          "fill": "#7E839C",
+                          "content": "click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "poSiX",
+                  "name": "Light",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#F6F6F8",
+                  "cornerRadius": 10,
+                  "stroke": "#00000021",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xaYXo",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#C2552F",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "t9yRDx",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "dB76U",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#2D2D2E",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ImmRz",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#2D2D2E",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Rfg4w",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "pe4yu",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ET7xL",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#7847BD",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k4TuiD",
+                      "x": 59,
+                      "y": 77,
+                      "name": "Pill",
+                      "height": 22,
+                      "fill": "#E4E5E9",
+                      "cornerRadius": 999,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fz74j",
+                          "name": "keyboard",
+                          "width": 12,
+                          "height": 12,
+                          "icon": "keyboard",
+                          "library": "lucide",
+                          "fill": "#7A7B80"
+                        },
+                        {
+                          "type": "text",
+                          "id": "M3NV3G",
+                          "name": "Label",
+                          "fill": "#2D2D2E",
+                          "content": "Not focused",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "wyVz0",
+                          "name": "Hint",
+                          "fill": "#7A7B80",
+                          "content": "click to type",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "KfFmc",
+          "name": "H7 · Dashed cursor and arrow note",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "Wh6bt",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "H7 · Dashed cursor and arrow note",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "GFPL8",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1300,
+              "content": "The cursor goes dashed, and a thin arrow points back at it from a dim note: ← not focused, click to type. Like an annotation on the terminal rather than a widget.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "Y3yNqB",
+              "name": "Pair",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "gLCSL",
+                  "name": "Dark",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#191A22",
+                  "cornerRadius": 10,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TNvS0",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#D7775A",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "KuRS5",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "OGKrY",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#D0D2DC",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "A5KPYl",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#D0D2DC",
+                      "strokeWidth": 1.5,
+                      "strokeDash": [
+                        3,
+                        2
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "YOB63",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#363948",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "RBfVD",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Srpx6",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#BB9AF7",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b2Lbm",
+                      "x": 59,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#7E839C",
+                      "content": "← not focused, click to type",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z5Bha",
+                  "name": "Light",
+                  "clip": true,
+                  "width": 640,
+                  "height": 196,
+                  "fill": "#F6F6F8",
+                  "cornerRadius": 10,
+                  "stroke": "#00000021",
+                  "strokeWidth": 1,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ba9qY",
+                      "x": 18,
+                      "y": 22,
+                      "name": "Text",
+                      "fill": "#C2552F",
+                      "content": "✻ Channeling…",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "qLAJe",
+                      "x": 0,
+                      "y": 60,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "q6K56",
+                      "x": 18,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#2D2D2E",
+                      "content": "❯",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "BNxjY",
+                      "x": 40,
+                      "y": 79,
+                      "name": "Cursor",
+                      "width": 9,
+                      "height": 19,
+                      "stroke": "#2D2D2E",
+                      "strokeWidth": 1.5,
+                      "strokeDash": [
+                        3,
+                        2
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "arlaD",
+                      "x": 0,
+                      "y": 110,
+                      "name": "Rule",
+                      "fill": "#C3C4C8",
+                      "width": 640,
+                      "height": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "xPfjl",
+                      "x": 18,
+                      "y": 124,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "O 5.5 [high] | W:57% C:40%",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JNds9",
+                      "x": 18,
+                      "y": 152,
+                      "name": "Text",
+                      "fill": "#7847BD",
+                      "content": "▸▸ auto mode on · 7 shells",
+                      "fontFamily": "JetBrains Mono",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "yKLPt",
+                      "x": 59,
+                      "y": 78,
+                      "name": "Text",
+                      "fill": "#7A7B80",
+                      "content": "← not focused, click to type",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {

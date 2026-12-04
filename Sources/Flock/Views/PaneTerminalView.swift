@@ -181,7 +181,8 @@ struct GhosttyPaneTerminalView: View {
                                     x: cursor.minX, y: cursor.minY - cursor.height,
                                     width: cursor.width, height: cursor.height
                                 ),
-                                bounds: proxy.size
+                                bounds: proxy.size,
+                                fontSizePoints: fontSizePoints
                             )
                         }
                     }
