@@ -22,14 +22,9 @@ struct NotFocusedCallout: View {
     private static let textScale = 0.86
     /// Its click rays break up at text size.
     private static let iconScale = 1.15
-    /// Nerd Font's Material "cursor default click".
-    private static let mouseClick = "\u{F0CFD}"
-    private static let faceHasIcon: Bool = {
-        let font = CTFontCreateWithName(TerminalFont.face as CFString, 12, nil)
-        var units = Array(mouseClick.utf16)
-        var glyphs = [CGGlyph](repeating: 0, count: units.count)
-        return CTFontGetGlyphsForCharacters(font, &units, &glyphs, units.count)
-    }()
+    /// Nerd Font's Material "cursor default click", as an outline: Text clips
+    /// a glyph to its advance, and this one draws past it.
+    private static let mouseClick = GlyphOutline("\u{F0CFD}", face: TerminalFont.face)
 
     var body: some View {
         let x = max(min(cursor.minX, bounds.width - width - Self.edgeInset), Self.edgeInset)
@@ -61,12 +56,40 @@ struct NotFocusedCallout: View {
 
     @ViewBuilder
     private var icon: some View {
-        if Self.faceHasIcon {
-            Text(Self.mouseClick)
-                .font(.custom(TerminalFont.face, fixedSize: fontSizePoints * Self.iconScale))
+        if let outline = Self.mouseClick {
+            let size = fontSizePoints * Self.iconScale
+            outline.fill(theme.terminalGround)
+                .frame(width: outline.size.width * size, height: outline.size.height * size)
         } else {
             Image(systemName: "cursorarrow.click").font(.system(size: fontSizePoints, weight: .semibold))
         }
+    }
+}
+
+/// One glyph's outline, stretched to fill its frame; size is its drawn size
+/// per point of font size.
+private struct GlyphOutline: Shape {
+    let unitPath: Path
+    let size: CGSize
+
+    init?(_ character: String, face: String) {
+        let fontSize: CGFloat = 100
+        let font = CTFontCreateWithName(face as CFString, fontSize, nil)
+        var units = Array(character.utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: units.count)
+        guard CTFontGetGlyphsForCharacters(font, &units, &glyphs, units.count),
+              let path = CTFontCreatePathForGlyph(font, glyphs[0], nil) else { return nil }
+        let box = path.boundingBoxOfPath
+        guard box.width > 0, box.height > 0 else { return nil }
+        var toUnit = CGAffineTransform(scaleX: 1 / box.width, y: -1 / box.height)
+            .translatedBy(x: -box.minX, y: -box.maxY)
+        guard let unit = path.copy(using: &toUnit) else { return nil }
+        unitPath = Path(unit)
+        size = CGSize(width: box.width / fontSize, height: box.height / fontSize)
+    }
+
+    func path(in rect: CGRect) -> Path {
+        unitPath.applying(CGAffineTransform(a: rect.width, b: 0, c: 0, d: rect.height, tx: rect.minX, ty: rect.minY))
     }
 }
 
