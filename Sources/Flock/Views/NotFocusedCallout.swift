@@ -36,7 +36,7 @@ struct NotFocusedCallout: View {
         let x = max(min(start, bounds.width - width - Self.edgeInset), Self.edgeInset)
         HStack(spacing: 0) {
             PowerlineTip()
-                .fill(theme.teal)
+                .fill(theme.yellow)
                 .frame(width: cursor.height / 2, height: cursor.height)
             HStack(spacing: max(cursor.width * 1.2, 9)) {
                 icon
@@ -47,7 +47,7 @@ struct NotFocusedCallout: View {
             .padding(.leading, max(cursor.width * 0.4, 3))
             .padding(.trailing, max(cursor.width * 0.7, 5))
             .frame(height: cursor.height)
-            .background(theme.teal)
+            .background(theme.yellow)
         }
         .fixedSize()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
