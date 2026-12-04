@@ -20,12 +20,11 @@ struct NotFocusedCallout: View {
 
     private static let edgeInset: CGFloat = 4
     private static let textScale = 0.86
-    /// Nerd Font's Font Awesome keyboard: Material's slashed variants blur at
-    /// label size.
-    private static let keyboard = "\u{F11C}"
+    /// Nerd Font's Material "cursor default click".
+    private static let mouseClick = "\u{F0CFD}"
     private static let faceHasIcon: Bool = {
         let font = CTFontCreateWithName(TerminalFont.face as CFString, 12, nil)
-        var units = Array(keyboard.utf16)
+        var units = Array(mouseClick.utf16)
         var glyphs = [CGGlyph](repeating: 0, count: units.count)
         return CTFontGetGlyphsForCharacters(font, &units, &glyphs, units.count)
     }()
@@ -35,7 +34,7 @@ struct NotFocusedCallout: View {
         HStack(spacing: 0) {
             HStack(spacing: max(cursor.width * 0.7, 5)) {
                 icon
-                Text("click to type")
+                Text("Click to focus")
             }
             .font(font)
             .foregroundStyle(theme.terminalGround)
@@ -61,9 +60,9 @@ struct NotFocusedCallout: View {
     @ViewBuilder
     private var icon: some View {
         if Self.faceHasIcon {
-            Text(Self.keyboard)
+            Text(Self.mouseClick)
         } else {
-            Image(systemName: "keyboard").font(.system(size: fontSizePoints * Self.textScale * 0.85, weight: .semibold))
+            Image(systemName: "cursorarrow.click").font(.system(size: fontSizePoints * Self.textScale * 0.85, weight: .semibold))
         }
     }
 }
