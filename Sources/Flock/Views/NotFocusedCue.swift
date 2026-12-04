@@ -9,13 +9,14 @@ struct NotFocusedCue: View {
     let theme: Theme
 
     private static let edgeWidth: CGFloat = 3
+    private static let edgeOpacity = 0.7
     private static let tabHeight: CGFloat = 28
     private static let tabRadius: CGFloat = 9
 
     var body: some View {
         ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: ChromeRadius.window, style: .continuous)
-                .strokeBorder(theme.hairFocus, lineWidth: Self.edgeWidth)
+                .strokeBorder(theme.accent.opacity(Self.edgeOpacity), lineWidth: Self.edgeWidth)
             tab
         }
         .ignoresSafeArea()
@@ -32,10 +33,9 @@ struct NotFocusedCue: View {
             Text("Not focused · click to type")
                 .font(ChromeType.inter(12, .semibold))
         }
-        .foregroundStyle(theme.textDim)
+        .foregroundStyle(theme.chrome)
         .padding(.horizontal, 16)
         .frame(height: Self.tabHeight)
-        .background(shape.fill(theme.tabRest))
-        .overlay(shape.strokeBorder(theme.hairFocus, lineWidth: 1))
+        .background(shape.fill(theme.accent))
     }
 }
