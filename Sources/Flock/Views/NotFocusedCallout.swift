@@ -20,11 +20,12 @@ struct NotFocusedCallout: View {
 
     private static let edgeInset: CGFloat = 4
     private static let textScale = 0.86
-    /// Nerd Font's Material "keyboard off".
-    private static let keyboardOff = "\u{F0310}"
+    /// Nerd Font's Font Awesome keyboard: Material's slashed variants blur at
+    /// label size.
+    private static let keyboard = "\u{F11C}"
     private static let faceHasIcon: Bool = {
         let font = CTFontCreateWithName(TerminalFont.face as CFString, 12, nil)
-        var units = Array(keyboardOff.utf16)
+        var units = Array(keyboard.utf16)
         var glyphs = [CGGlyph](repeating: 0, count: units.count)
         return CTFontGetGlyphsForCharacters(font, &units, &glyphs, units.count)
     }()
@@ -60,7 +61,7 @@ struct NotFocusedCallout: View {
     @ViewBuilder
     private var icon: some View {
         if Self.faceHasIcon {
-            Text(Self.keyboardOff)
+            Text(Self.keyboard)
         } else {
             Image(systemName: "keyboard").font(.system(size: fontSizePoints * Self.textScale * 0.85, weight: .semibold))
         }

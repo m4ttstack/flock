@@ -101410,6 +101410,522 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "YlBJ2",
+      "x": 0,
+      "y": 33499,
+      "name": "I · Icon for the click-to-type label",
+      "fill": "#0C0D11",
+      "cornerRadius": 16,
+      "layout": "vertical",
+      "gap": 36,
+      "padding": 48,
+      "children": [
+        {
+          "type": "frame",
+          "id": "S7XLg",
+          "name": "Header",
+          "layout": "vertical",
+          "gap": 8,
+          "children": [
+            {
+              "type": "text",
+              "id": "DhFDP",
+              "name": "Title",
+              "fill": "#F2F3F7",
+              "content": "I · Icon for the click-to-type label",
+              "fontFamily": "Inter",
+              "fontSize": 34,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "LY5gE",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "textGrowth": "fixed-width",
+              "width": 1500,
+              "content": "Rendered from JetBrainsMono Nerd Font at 13pt (the Regular text size), exactly as Flock draws the label. Left two columns are actual size; right two are the same render at 3x so the glyph detail shows.",
+              "lineHeight": 1.4,
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "lLWon",
+          "name": "A · Keyboard off, at label size (today)",
+          "layout": "vertical",
+          "gap": 12,
+          "children": [
+            {
+              "type": "text",
+              "id": "qMHll",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "A · Keyboard off, at label size (today)",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "b73VLJ",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "content": "nf-md-keyboard_off, U+F0310, 86% of the terminal font. What's in Flock Dev now.",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "IA9ZD",
+              "name": "Renders",
+              "gap": 28,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "y4len",
+                  "name": "dark 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/a-keyboard-off-086-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "k8ArJ",
+                  "name": "light 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/a-keyboard-off-086-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "p1zh5",
+                  "name": "dark 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/a-keyboard-off-086-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                },
+                {
+                  "type": "frame",
+                  "id": "N9kme",
+                  "name": "light 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/a-keyboard-off-086-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "nL3UD",
+          "name": "B · Plain keyboard, at label size",
+          "layout": "vertical",
+          "gap": 12,
+          "children": [
+            {
+              "type": "text",
+              "id": "uEbA4",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "B · Plain keyboard, at label size",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "hqozR",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "content": "nf-fa-keyboard, U+F11C. No slash, so it stays legible small; the words carry the 'off'.",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "r1l71",
+              "name": "Renders",
+              "gap": 28,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "gASr6",
+                  "name": "dark 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/b-fa-keyboard-086-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "ndwHl",
+                  "name": "light 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/b-fa-keyboard-086-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "qI8KC",
+                  "name": "dark 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/b-fa-keyboard-086-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                },
+                {
+                  "type": "frame",
+                  "id": "OpIsc",
+                  "name": "light 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/b-fa-keyboard-086-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "h7ve4R",
+          "name": "C · Pointer clicking, at label size",
+          "layout": "vertical",
+          "gap": 12,
+          "children": [
+            {
+              "type": "text",
+              "id": "g97NX",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "C · Pointer clicking, at label size",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "y52EG",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "content": "nf-md-cursor_default_click, U+F0CFD. Says 'click' rather than 'keyboard'.",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "wLzKl",
+              "name": "Renders",
+              "gap": 28,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "qzImT",
+                  "name": "dark 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/c-cursor-click-086-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "G0IRqZ",
+                  "name": "light 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/c-cursor-click-086-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "H4UB4",
+                  "name": "dark 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/c-cursor-click-086-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                },
+                {
+                  "type": "frame",
+                  "id": "PwQzZ",
+                  "name": "light 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/c-cursor-click-086-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xPSen",
+          "name": "D · Keyboard off, larger",
+          "layout": "vertical",
+          "gap": 12,
+          "children": [
+            {
+              "type": "text",
+              "id": "dJQcz",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "D · Keyboard off, larger",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "qIIE0",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "content": "U+F0310 at 115% of the terminal font, text unchanged.",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "gFLlp",
+              "name": "Renders",
+              "gap": 28,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "FVjSx",
+                  "name": "dark 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/d-keyboard-off-115-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "oKMaV",
+                  "name": "light 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/d-keyboard-off-115-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "c4mSe",
+                  "name": "dark 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/d-keyboard-off-115-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                },
+                {
+                  "type": "frame",
+                  "id": "EKTyG",
+                  "name": "light 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/d-keyboard-off-115-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "latLM",
+          "name": "E · Pointer clicking, larger",
+          "layout": "vertical",
+          "gap": 12,
+          "children": [
+            {
+              "type": "text",
+              "id": "yjEcw",
+              "name": "Title",
+              "fill": "#E6E7EB",
+              "content": "E · Pointer clicking, larger",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "qCBUN",
+              "name": "Description",
+              "fill": "#A3AACB",
+              "content": "U+F0CFD at 115% of the terminal font, text unchanged.",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "QVjyh",
+              "name": "Renders",
+              "gap": 28,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "H83UNS",
+                  "name": "dark 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/e-cursor-click-115-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "Rf7CL",
+                  "name": "light 1x",
+                  "width": 230,
+                  "height": 34,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/e-cursor-click-115-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "frame",
+                  "id": "V6HCUk",
+                  "name": "dark 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/e-cursor-click-115-dark.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                },
+                {
+                  "type": "frame",
+                  "id": "CoWVt",
+                  "name": "light 3x",
+                  "width": 690,
+                  "height": 102,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/e-cursor-click-115-light.png",
+                    "mode": "stretch"
+                  },
+                  "cornerRadius": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {
