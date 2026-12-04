@@ -18,7 +18,6 @@ struct NotFocusedCallout: View {
     @State private var width: CGFloat = 0
 
     private static let edgeInset: CGFloat = 4
-    private static let radius: CGFloat = 3
     private static let textScale = 0.86
 
     var body: some View {
@@ -28,7 +27,7 @@ struct NotFocusedCallout: View {
             .foregroundStyle(theme.terminalGround)
             .padding(.horizontal, max(cursor.width * 0.8, 6))
             .frame(height: cursor.height)
-            .background(RoundedRectangle(cornerRadius: Self.radius, style: .continuous).fill(theme.terminalForeground))
+            .background(theme.terminalForeground)
             .fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .offset(x: x, y: cursor.minY)
