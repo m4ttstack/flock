@@ -13,6 +13,9 @@ struct NotFocusedCallout: View {
     let theme: Theme
     /// The cursor cell in the surface's points, origin top-left.
     let cursor: CGRect
+    /// Cells of text from the cursor to the end of its row: the label starts
+    /// a cell past them rather than covering them.
+    let textCellsFromCursor: Int
     let bounds: CGSize
     let fontSizePoints: Double
 
@@ -27,21 +30,22 @@ struct NotFocusedCallout: View {
     private static let mouseClick = GlyphOutline("\u{F0CFD}", face: TerminalFont.face)
 
     var body: some View {
-        let x = max(min(cursor.minX, bounds.width - width - Self.edgeInset), Self.edgeInset)
+        let start = cursor.minX + (textCellsFromCursor > 0 ? CGFloat(textCellsFromCursor + 1) * cursor.width : 0)
+        let x = max(min(start, bounds.width - width - Self.edgeInset), Self.edgeInset)
         HStack(spacing: 0) {
+            PowerlineTip()
+                .fill(theme.terminalForeground)
+                .frame(width: cursor.height / 2, height: cursor.height)
             HStack(spacing: max(cursor.width * 1.2, 9)) {
                 icon
                 Text("Click to focus")
             }
             .font(font)
             .foregroundStyle(theme.terminalGround)
-            .padding(.leading, max(cursor.width * 0.7, 5))
-            .padding(.trailing, max(cursor.width * 0.4, 3))
+            .padding(.leading, max(cursor.width * 0.4, 3))
+            .padding(.trailing, max(cursor.width * 0.7, 5))
             .frame(height: cursor.height)
             .background(theme.terminalForeground)
-            PowerlineTip()
-                .fill(theme.terminalForeground)
-                .frame(width: cursor.height / 2, height: cursor.height)
         }
         .fixedSize()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -96,9 +100,9 @@ private struct GlyphOutline: Shape {
 private struct PowerlineTip: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         path.closeSubpath()
         return path
     }
