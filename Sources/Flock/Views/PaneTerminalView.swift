@@ -174,11 +174,13 @@ struct GhosttyPaneTerminalView: View {
                 TimelineView(.periodic(from: .now, by: Self.calloutRefresh)) { _ in
                     GeometryReader { proxy in
                         if let cursor = session.imeCursorRect() {
+                            let text = session.textCellsFromCursor() ?? 0
+                            let stepPast = text > 0 ? CGFloat(text + 1) * cursor.width : 0
                             // libghostty's y is the cursor's bottom edge.
                             NotFocusedCallout(
                                 theme: theme,
                                 cursor: CGRect(
-                                    x: cursor.minX, y: cursor.minY - cursor.height,
+                                    x: cursor.minX + stepPast, y: cursor.minY - cursor.height,
                                     width: cursor.width, height: cursor.height
                                 ),
                                 bounds: proxy.size,

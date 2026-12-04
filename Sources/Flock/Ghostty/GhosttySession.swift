@@ -342,6 +342,33 @@ final class GhosttySession {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
+    /// Cells of text from the cursor to the end of its row, 0 when the rest
+    /// of the row is blank: programs that hide the cursor park it anywhere,
+    /// often on text.
+    func textCellsFromCursor() -> Int? {
+        guard let surface, let cursor = imeCursorRect(), cursor.width > 0, cursor.height > 0 else { return nil }
+        let size = ghostty_surface_size(surface)
+        // The surface's padding is under a cell, so flooring finds the cell;
+        // the point's y is the cell's bottom edge.
+        let column = Int(cursor.minX / cursor.width)
+        let row = Int(cursor.minY / cursor.height) - 1
+        guard row >= 0, row < Int(size.rows), column >= 0, column < Int(size.columns) else { return nil }
+        let selection = ghostty_selection_s(
+            top_left: ghostty_point_s(
+                tag: GHOSTTY_POINT_VIEWPORT, coord: GHOSTTY_POINT_COORD_EXACT, x: UInt32(column), y: UInt32(row)),
+            bottom_right: ghostty_point_s(
+                tag: GHOSTTY_POINT_VIEWPORT, coord: GHOSTTY_POINT_COORD_EXACT,
+                x: UInt32(size.columns) - 1, y: UInt32(row)),
+            rectangle: false)
+        var text = ghostty_text_s()
+        guard ghostty_surface_read_text(surface, selection, &text) else { return nil }
+        defer { ghostty_surface_free_text(surface, &text) }
+        guard text.text_len > 0 else { return 0 }
+        var tail = Substring(String(cString: text.text))
+        while let last = tail.last, last.isWhitespace { tail.removeLast() }
+        return tail.reduce(0) { $0 + PaneLink.cellWidth(of: $1) }
+    }
+
     /// The in-progress text of an input method. `nil` clears it.
     func setMarkedText(_ text: String?) {
         guard let surface else { return }
