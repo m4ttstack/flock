@@ -20,6 +20,8 @@ struct NotFocusedCallout: View {
 
     private static let edgeInset: CGFloat = 4
     private static let textScale = 0.86
+    /// Its click rays break up at text size.
+    private static let iconScale = 1.15
     /// Nerd Font's Material "cursor default click".
     private static let mouseClick = "\u{F0CFD}"
     private static let faceHasIcon: Bool = {
@@ -61,8 +63,9 @@ struct NotFocusedCallout: View {
     private var icon: some View {
         if Self.faceHasIcon {
             Text(Self.mouseClick)
+                .font(.custom(TerminalFont.face, fixedSize: fontSizePoints * Self.iconScale))
         } else {
-            Image(systemName: "cursorarrow.click").font(.system(size: fontSizePoints * Self.textScale * 0.85, weight: .semibold))
+            Image(systemName: "cursorarrow.click").font(.system(size: fontSizePoints, weight: .semibold))
         }
     }
 }
