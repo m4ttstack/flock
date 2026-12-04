@@ -314,7 +314,9 @@ final class WindowButtonCentering {
     }
 }
 
-/// Reports whether this view's window is key, now and on every change.
+/// Reports whether this view's window takes the keyboard, now and on every
+/// change: it is key, or one of the app's panels (a popover, a picker) is,
+/// which the user opened from it on purpose.
 struct WindowKeyReporter: NSViewRepresentable {
     let report: (Bool) -> Void
 
@@ -330,20 +332,29 @@ struct WindowKeyReporter: NSViewRepresentable {
             super.viewDidMoveToWindow()
             observers.forEach(NotificationCenter.default.removeObserver)
             observers = []
-            guard let window else { return }
-            observers = [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification].map { name in
-                NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.send() }
+            guard window != nil else { return }
+            let names: [Notification.Name] = [
+                NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification,
+                NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification,
+            ]
+            observers = names.map { name in
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.sendSoon() }
                 }
             }
-            // Mounting can land inside a SwiftUI update, where state must
-            // not change.
+            sendSoon()
+        }
+
+        /// Key moves in two steps, the window resigning before a panel
+        /// becomes key, and mounting can land inside a SwiftUI update, where
+        /// state must not change: both settle by the next turn.
+        private func sendSoon() {
             Task { @MainActor [weak self] in self?.send() }
         }
 
-        func send() {
+        private func send() {
             guard let window else { return }
-            report(window.isKeyWindow)
+            report(window.isKeyWindow || (NSApp.isActive && NSApp.keyWindow is NSPanel))
         }
     }
 
