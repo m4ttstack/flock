@@ -140,12 +140,16 @@ final class BridgeChildSupervisorTests: XCTestCase {
         runRetries: Bool = true,
         clock: LockedBox<Date>? = nil,
         retryDelayInTest: TimeInterval = 0.01,
+        beforeSpawn: @escaping () -> Void = {},
         afterExitClassified: @escaping () -> Void = {},
         beforeInstall: @escaping () -> Void = {}
     ) -> Rig {
         let supervisor = BridgeChildSupervisor(
             target: "term_old",
-            ptySize: { PTYSize(cols: 80, rows: 24) },
+            ptySize: {
+                beforeSpawn()
+                return PTYSize(cols: 80, rows: 24)
+            },
             now: { clock?.value ?? Date() },
             scheduleRetry: { delay, work in
                 retries?.mutate { $0.append(delay) }
@@ -420,6 +424,39 @@ final class BridgeChildSupervisorTests: XCTestCase {
 
         supervisor.retarget(.init(target: "term_new", taking: true))
         waitUntil("the new terminal's client") { spawner.targets.last == "term_new" && spawner.isRunning(4) }
+        XCTAssertFalse(supervisor.isFinished)
+    }
+
+    /// Another client may have the new terminal, and even a client ended at
+    /// once would have pushed it out. A take still on its way to the old one
+    /// must not go there when the app said not to take it.
+    func testATakeUnderWayNeverAttachesToATerminalTheAppDidNotTake() {
+        let spawner = Spawner(scripts: [])
+        defer { spawner.terminateAll() }
+        let stalled = DispatchSemaphore(value: 0)
+        let resume = DispatchSemaphore(value: 0)
+        let finished = DispatchSemaphore(value: 0)
+        let spawns = LockedBox(0)
+        let supervisor = makeSupervisor(spawner: spawner, beforeSpawn: {
+            spawns.mutate { $0 += 1 }
+            guard spawns.value == 2 else { return }
+            stalled.signal()
+            resume.wait()
+        }).supervisor
+        supervisor.handle(.release)
+        Thread {
+            supervisor.handle(.take)
+            finished.signal()
+        }.start()
+        XCTAssertEqual(stalled.wait(timeout: .now() + 5), .success)
+
+        supervisor.retarget(.init(target: "term_new", taking: false))
+        resume.signal()
+        XCTAssertEqual(finished.wait(timeout: .now() + 5), .success)
+        XCTAssertEqual(spawner.targets, ["term_old"])
+
+        supervisor.handle(.take)
+        waitUntil("the new terminal's client") { spawner.targets == ["term_old", "term_new"] }
         XCTAssertFalse(supervisor.isFinished)
     }
 

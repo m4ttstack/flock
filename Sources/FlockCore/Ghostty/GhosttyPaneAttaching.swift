@@ -184,7 +184,7 @@ public protocol GhosttyPaneSurface: AnyObject, Sendable {
 public extension GhosttyPaneSurface {
     var holdLoss: HoldLossReason? { nil }
     func rekey(to pane: PaneID) {}
-    func retarget(to terminal: TerminalID, taking: Bool) -> Bool { true }
+    func retarget(to terminal: TerminalID, taking: Bool) -> Bool { false }
     func onBridgeEnded(_ handler: @escaping () -> Void) {}
 }
 

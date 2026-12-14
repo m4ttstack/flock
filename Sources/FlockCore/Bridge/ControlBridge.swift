@@ -744,10 +744,7 @@ final class BridgeChildSupervisor: @unchecked Sendable {
     /// so does any retry armed for it. Whether to take the new one now is the
     /// app's to say: it may be off screen, or another client may have the pane.
     func retarget(_ retarget: ControlBridge.Retarget) {
-        lock.lock()
-        target = retarget.target
-        lock.unlock()
-        release()
+        release(retargetingTo: retarget.target)
         if retarget.taking { take(isRetry: false) }
     }
 
@@ -797,8 +794,11 @@ final class BridgeChildSupervisor: @unchecked Sendable {
         child?.owner.terminate()
     }
 
-    private func release() {
+    /// `newTarget` changes in the same step as the epoch, so a take already
+    /// under way can never attach to it.
+    private func release(retargetingTo newTarget: String? = nil) {
         lock.lock()
+        if let newTarget { target = newTarget }
         // Bumped whether or not this changes the hold. A release that arrives
         // while a retry is armed has no hold to drop, but it must still stop
         // that retry: otherwise a refused pane takes herdr's lock back minutes
@@ -876,9 +876,9 @@ final class BridgeChildSupervisor: @unchecked Sendable {
     private func spawnChild(fromTake: Bool, epoch: Int) -> Child? {
         let size = ptySize()
         lock.lock()
-        let target = self.target
+        let target = epoch == holdEpoch && !finished ? self.target : nil
         lock.unlock()
-        guard let spawned = spawn(size, target) else { return nil }
+        guard let target, let spawned = spawn(size, target) else { return nil }
         let owner = BridgeChildOwner(process: spawned.process)
         lock.lock()
         guard epoch == holdEpoch, !finished else {
@@ -914,13 +914,16 @@ final class BridgeChildSupervisor: @unchecked Sendable {
         }
         failedTakes += 1
         let delay = BridgeHoldState.retryDelay(afterFailedTakes: failedTakes)
-        lock.unlock()
         guard let delay else {
-            // The next full frame has to be able to clear the card this puts up.
+            // The next full frame has to be able to clear the card this puts
+            // up. Sent before the unlock, or a newer take could attach first
+            // and have this refusal cover its working pane.
             io?.rearmFirstFrame()
             io?.sendStatus(HoldLossReason.refused.statusJSON)
+            lock.unlock()
             return
         }
+        lock.unlock()
         scheduleRetry(delay) { [weak self] in
             self?.take(isRetry: true, epoch: epoch)
         }
