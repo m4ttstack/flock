@@ -664,6 +664,14 @@ final class GhosttySession {
         if command == .take, delivered { firstFrameLatch.markRetaking() }
     }
 
+    /// Points the bridge at the pane's new herdr terminal, and takes it when
+    /// `taking`.
+    func retarget(to terminal: TerminalID, taking: Bool) -> Bool {
+        guard controlChannel?.retarget(to: terminal, taking: taking) == true else { return false }
+        if taking { firstFrameLatch.markRetaking() }
+        return true
+    }
+
     /// The surface's live grid and cell, read from libghostty
     /// (`ghostty_surface_size`) rather than from the action-delivered
     /// `state.cellSize`, so the clamp and the cell divisor come from the same

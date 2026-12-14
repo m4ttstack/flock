@@ -976,17 +976,20 @@ final class ControlBridgeTests: XCTestCase {
         let control = Pipe()
         let herdrIn = Pipe()
         let held = LockedBox([HoldCommand]())
+        let targets = LockedBox([ControlBridge.Retarget]())
         let io = BridgeIO(
             herdrInFD: herdrIn.fileHandleForWriting.fileDescriptor,
             stdinFD: Pipe().fileHandleForReading.fileDescriptor,
             stdoutFD: Pipe().fileHandleForWriting.fileDescriptor,
             spawnedSize: PTYSize(cols: 30, rows: 40), ptySize: { PTYSize(cols: 30, rows: 40) },
             onHold: { command in held.mutate { $0.append(command) } },
+            onRetarget: { target in targets.mutate { $0.append(target) } },
             onPeerGone: { _ in }
         )
         defer { io.close() }
         io.startControlPipe(fd: control.fileHandleForReading.fileDescriptor, closeOnCancel: false)
 
+        control.fileHandleForWriting.write(ControlBridge.encodeLine(ControlBridge.retargetCommand(.init(target: "term_new", taking: true)))!)
         control.fileHandleForWriting.write(ControlBridge.encodeLine(HoldCommand.release.json)!)
         control.fileHandleForWriting.write(ControlBridge.encodeLine(HoldCommand.take.json)!)
         control.fileHandleForWriting.write(ControlBridge.encodeLine(["type": "terminal.input", "bytes": "aGk="])!)
@@ -999,6 +1002,21 @@ final class ControlBridgeTests: XCTestCase {
         let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(try XCTUnwrap(lines.first))) as? [String: Any])
         XCTAssertEqual(object["type"] as? String, "terminal.input")
         XCTAssertEqual(held.value, [.release, .take])
+        XCTAssertEqual(targets.value, [.init(target: "term_new", taking: true)])
+    }
+
+    /// herdr's own closing lines (`ServerShutdown` in its `src/server`): only
+    /// the server itself going away is worth trying again.
+    func testOnlyAServerGoingAwayReadsAsOne() {
+        func left(_ reason: String) -> Bool {
+            ControlBridge.saysServerLeft(ControlBridge.encodeLine(["type": "terminal.closed", "reason": reason])!)
+        }
+        XCTAssertTrue(left("live update in progress; reconnect after handoff completes"))
+        XCTAssertTrue(left("server is shutting down"))
+        XCTAssertFalse(left("terminal attach taken over"))
+        XCTAssertFalse(left("terminal attach ended: terminal term_1 not found"))
+        XCTAssertFalse(ControlBridge.saysServerLeft(Data(#"{"type":"terminal.closed"}"#.utf8)))
+        XCTAssertFalse(ControlBridge.saysServerLeft(Data("not json".utf8)))
     }
 
     /// A swapped-away descriptor must be closed THROUGH its handle, because

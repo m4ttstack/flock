@@ -279,6 +279,19 @@ private final class FakeGhosttyPaneSurface: GhosttyPaneSurface, @unchecked Senda
         rekeys.append(pane)
     }
 
+    struct Retarget: Equatable {
+        let terminal: String
+        let taking: Bool
+    }
+
+    private(set) var retargets: [Retarget] = []
+    var acceptsRetarget = true
+
+    func retarget(to terminal: TerminalID, taking: Bool) -> Bool {
+        retargets.append(Retarget(terminal: terminal.rawValue, taking: taking))
+        return acceptsRetarget
+    }
+
     private(set) var bridgeEndedHandler: (() -> Void)?
 
     func onBridgeEnded(_ handler: @escaping () -> Void) {
@@ -433,7 +446,9 @@ private func makeModelWithAPaneInASecondTab(focusedPaneID: String = "w1:p1") -> 
 }
 
 /// `makeModel` plus `pane` in `tab` of `workspace`, attached to `term_moving`.
-private func makeModel(holding pane: String, in workspace: String, tab: String) -> SessionModel {
+private func makeModel(
+    holding pane: String, in workspace: String, tab: String, terminal: String = "term_moving"
+) -> SessionModel {
     var model = makeModel()
     let workspaceID = WorkspaceID(rawValue: workspace)
     if !model.workspaces.contains(where: { $0.workspaceID == workspaceID }) {
@@ -448,7 +463,7 @@ private func makeModel(holding pane: String, in workspace: String, tab: String) 
         paneID: PaneID(rawValue: pane), workspaceID: workspaceID, tabID: TabID(rawValue: tab),
         focused: false, agentStatus: .unknown, revision: 0, terminalTitleStripped: nil, label: nil, cwd: "/tmp"
     )
-    record.terminalID = TerminalID(rawValue: "term_moving")
+    record.terminalID = TerminalID(rawValue: terminal)
     model.panes[record.paneID] = record
     return model
 }
@@ -1509,6 +1524,110 @@ final class SessionViewModelTests: XCTestCase {
         try XCTUnwrap(factory.onScreenActivityHandlers[before])(2)
         XCTAssertNotNil(viewModel.promptWatches[after], "the surface's reports follow it to the new id")
         XCTAssertNil(viewModel.promptWatches[before])
+    }
+
+    /// `herdr update --handoff`: every pane keeps its id and gets a new
+    /// terminal, and the old server's exit left every bridge without a client.
+    /// The surfaces stay and follow the new terminals, a pane whose retries at
+    /// the old one already ran out included.
+    @MainActor
+    func testAHandoffsNewTerminalReattachesEverySurfaceInPlace() async throws {
+        let factory = FakeGhosttyPaneFactory()
+        let viewModel = SessionViewModel(client: RecordingCommandClient(), ghosttyFactory: factory)
+        let pane = PaneID(rawValue: "w1:p2")
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1"), connection: .live)
+        _ = await viewModel.attachPane(pane)
+        let surface = try XCTUnwrap(factory.surfaces[pane])
+        surface.holdLoss = .refused
+
+        let handedOff = makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1", terminal: "term_new")
+        viewModel.update(model: handedOff, connection: .live)
+        viewModel.update(model: handedOff, connection: .live)
+        await viewModel.waitForClosedPaneTeardown()
+
+        XCTAssertEqual(surface.retargets, [.init(terminal: "term_new", taking: true)], "one new terminal, one retarget")
+        XCTAssertEqual(surface.detachCallCount, 0)
+        XCTAssertTrue(viewModel.ghosttySurface(for: pane) === surface)
+        XCTAssertEqual(factory.makeSurfaceCalls, [pane])
+    }
+
+    /// Another client really had the pane when the server was replaced. It
+    /// stays theirs, and "Take it back" has to reach the new terminal.
+    @MainActor
+    func testAHandoffLeavesATakenOverPaneToItsClient() async throws {
+        let factory = FakeGhosttyPaneFactory()
+        let viewModel = SessionViewModel(client: RecordingCommandClient(), ghosttyFactory: factory)
+        let pane = PaneID(rawValue: "w1:p2")
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1"), connection: .live)
+        _ = await viewModel.attachPane(pane)
+        let surface = try XCTUnwrap(factory.surfaces[pane])
+        surface.holdLoss = .takenOver
+
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1", terminal: "term_new"), connection: .live)
+
+        XCTAssertEqual(surface.retargets, [.init(terminal: "term_new", taking: false)])
+        XCTAssertEqual(surface.holdCalls, [], "a handoff stole the pane back")
+        XCTAssertEqual(surface.holdLoss, .takenOver)
+    }
+
+    /// Off screen, flock must not take the pane: the new terminal is only
+    /// noted, and coming back takes it.
+    @MainActor
+    func testAHandoffWhileReleasedWaitsForTheTake() async throws {
+        let factory = FakeGhosttyPaneFactory()
+        let viewModel = SessionViewModel(client: RecordingCommandClient(), ghosttyFactory: factory)
+        let pane = PaneID(rawValue: "w1:p2")
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1"), connection: .live)
+        _ = await viewModel.attachPane(pane)
+        let surface = try XCTUnwrap(factory.surfaces[pane])
+        viewModel.releaseHerdrHold()
+
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1", terminal: "term_new"), connection: .live)
+        XCTAssertEqual(surface.retargets, [.init(terminal: "term_new", taking: false)])
+        XCTAssertEqual(surface.holdCalls, [.release])
+
+        viewModel.takeHerdrHold()
+        XCTAssertEqual(surface.holdCalls, [.release, .take])
+    }
+
+    /// A retarget the control FIFO could not carry is sent again on the next
+    /// model change.
+    @MainActor
+    func testARetargetThatWasDroppedIsSentAgain() async throws {
+        let factory = FakeGhosttyPaneFactory()
+        let viewModel = SessionViewModel(client: RecordingCommandClient(), ghosttyFactory: factory)
+        let pane = PaneID(rawValue: "w1:p2")
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1"), connection: .live)
+        _ = await viewModel.attachPane(pane)
+        let surface = try XCTUnwrap(factory.surfaces[pane])
+        surface.acceptsRetarget = false
+
+        let handedOff = makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1", terminal: "term_new")
+        viewModel.update(model: handedOff, connection: .live)
+        surface.acceptsRetarget = true
+        viewModel.update(model: handedOff, connection: .live)
+        viewModel.update(model: handedOff, connection: .live)
+        XCTAssertEqual(surface.retargets.count, 2, "sent until it lands, and no further")
+    }
+
+    /// The handoff landing while the pane's surface is still being built, so
+    /// its bridge was started on the old terminal.
+    @MainActor
+    func testAHandoffDuringAnAttachIsCaughtAsTheSurfaceRegisters() async throws {
+        let factory = FakeGhosttyPaneFactory()
+        let viewModel = SessionViewModel(client: RecordingCommandClient(), ghosttyFactory: factory)
+        let pane = PaneID(rawValue: "w1:p2")
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1"), connection: .live)
+        factory.hold()
+        let attach = Task { await viewModel.attachPane(pane) }
+        while factory.makeSurfaceCalls.isEmpty { await Task.yield() }
+
+        viewModel.update(model: makeModel(holding: "w1:p2", in: "w1", tab: "w1:t1", terminal: "term_new"), connection: .live)
+        factory.releaseNext()
+        _ = await attach.value
+
+        let surface = try XCTUnwrap(factory.surfaces[pane])
+        XCTAssertEqual(surface.retargets, [.init(terminal: "term_new", taking: true)])
     }
 
     /// The picker was seen running, then the pane moved into another

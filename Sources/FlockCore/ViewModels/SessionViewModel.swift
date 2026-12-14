@@ -820,6 +820,7 @@ public final class SessionViewModel {
             guard let terminal = surfaceIdentities[pane]?.terminal, let renamed = paneByTerminal[terminal] else { continue }
             rekeySurface(pane, to: renamed)
         }
+        for pane in surfaceIdentities.keys { retargetSurface(pane) }
         let gone = ghosttySurfaces.keys.filter { everKnownPaneIDs.contains($0) && !known.contains($0) }
         guard !gone.isEmpty else {
             pendingClosedPaneTeardown = nil
@@ -831,6 +832,20 @@ public final class SessionViewModel {
                 await self.teardownSurface(pane)
             }
         }
+    }
+
+    /// Reattaches `pane`'s surface when herdr reports the pane on another
+    /// terminal than the one its bridge is on. A live handoff does that to
+    /// every pane at once, and ends every bridge's client with the old server.
+    /// A pane another client took over is only pointed at its new terminal: as
+    /// in `takeHerdrHold()`, it stays with that client until the user takes it.
+    private func retargetSurface(_ pane: PaneID) {
+        guard let surface = ghosttySurfaces[pane], let identity = surfaceIdentities[pane],
+              let old = identity.terminal, let new = fullModel?.panes[pane]?.terminalID, new != old,
+              surface.retarget(to: new, taking: herdrHoldIntent == .take && surface.holdLoss != .takenOver)
+        else { return }
+        identity.terminal = new
+        Self.holdLog.log("pane \(pane.rawValue, privacy: .public) moved to a new terminal")
     }
 
     /// Hands `pane`'s surface, bridge and all, to the id herdr renumbered it
@@ -1466,6 +1481,8 @@ public final class SessionViewModel {
         // take at registration would be a command every cold attach sends for
         // nothing.
         if herdrHoldIntent == .release { surface.releaseHerdrHold() }
+        // The model can move on while the surface is being built.
+        retargetSurface(pane)
         paneScrollSubscriber?.subscribe(pane: pane)
     }
 

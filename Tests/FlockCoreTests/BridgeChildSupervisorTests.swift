@@ -15,6 +15,13 @@ final class BridgeChildSupervisorTests: XCTestCase {
         private let lock = NSLock()
         private var scripts: [String]
         private(set) var spawns: [PTYSize] = []
+        /// The terminal each child was told to attach to.
+        private var recordedTargets: [String] = []
+        var targets: [String] {
+            lock.lock()
+            defer { lock.unlock() }
+            return recordedTargets
+        }
         /// Process IDs, never the `Process` objects. Holding those here would
         /// keep every child's `Pipe` alive for the whole test, and a `Pipe`
         /// that never deallocates is exactly the thing whose deinit closes a
@@ -33,12 +40,13 @@ final class BridgeChildSupervisorTests: XCTestCase {
             self.retakeSpawnDelay = retakeSpawnDelay
         }
 
-        func spawn(_ size: PTYSize) -> BridgeChildSupervisor.Spawned? {
+        func spawn(_ size: PTYSize, target: String) -> BridgeChildSupervisor.Spawned? {
             lock.lock()
             let script = scripts.isEmpty ? "cat > \"$SINK\"" : scripts.removeFirst()
             let sink = FileManager.default.temporaryDirectory
                 .appendingPathComponent("flock-supervisor-\(UUID().uuidString).sink")
             spawns.append(size)
+            recordedTargets.append(target)
             sinks.append(sink)
             let isRetake = spawns.count > 1
             lock.unlock()
@@ -132,10 +140,16 @@ final class BridgeChildSupervisorTests: XCTestCase {
         runRetries: Bool = true,
         clock: LockedBox<Date>? = nil,
         retryDelayInTest: TimeInterval = 0.01,
-        afterExitClassified: @escaping () -> Void = {}
+        beforeSpawn: @escaping () -> Void = {},
+        afterExitClassified: @escaping () -> Void = {},
+        beforeInstall: @escaping () -> Void = {}
     ) -> Rig {
         let supervisor = BridgeChildSupervisor(
-            ptySize: { PTYSize(cols: 80, rows: 24) },
+            target: "term_old",
+            ptySize: {
+                beforeSpawn()
+                return PTYSize(cols: 80, rows: 24)
+            },
             now: { clock?.value ?? Date() },
             scheduleRetry: { delay, work in
                 retries?.mutate { $0.append(delay) }
@@ -143,7 +157,8 @@ final class BridgeChildSupervisorTests: XCTestCase {
                 DispatchQueue.global().asyncAfter(deadline: .now() + retryDelayInTest, execute: work)
             },
             afterExitClassified: afterExitClassified,
-            spawn: { spawner.spawn($0) }
+            beforeInstall: beforeInstall,
+            spawn: { spawner.spawn($0, target: $1) }
         )
         let first = supervisor.startFirstChild()
         XCTAssertNotNil(first, "the first child failed to spawn")
@@ -329,6 +344,153 @@ final class BridgeChildSupervisorTests: XCTestCase {
         supervisor.handle(.take)
         waitUntil("the take to spawn a new client") { spawner.spawnCount == 2 && spawner.isRunning(1) }
         XCTAssertFalse(supervisor.isFinished)
+    }
+
+    /// herdr's server going away mid-attach is no takeover: the pane is tried
+    /// again on its own, and nothing tells the app another client has it.
+    func testAClientTheServerClosedForAHandoffIsRetriedNotReportedTakenOver() {
+        let closing = #"{"type":"terminal.closed","reason":"live update in progress; reconnect after handoff completes"}"#
+        let spawner = Spawner(scripts: ["read line; echo '\(closing)'"])
+        defer { spawner.terminateAll() }
+        let clock = LockedBox(Date())
+        let status = Pipe()
+        let retries = LockedBox([TimeInterval]())
+        let rig = makeSupervisor(spawner: spawner, status: status, retries: retries, clock: clock)
+
+        clock.mutate { $0 = $0.addingTimeInterval(BridgeHoldState.refusedTakeWindow + 1) }
+        rig.io.send(["type": "terminal.input", "bytes": "aGk="])
+
+        waitUntil("the retry to spawn a new client") { spawner.spawnCount == 2 && spawner.isRunning(1) }
+        XCTAssertEqual(retries.value, [BridgeHoldState.takeRetryBackoff[0]])
+        let reported = readAllAvailableForTest(status.fileHandleForReading.fileDescriptor)
+            .split(separator: 0x0A).filter { PaneStatusChannel.parseHoldLost(Data($0)) }
+        XCTAssertEqual(reported.count, 0, "a herdr handoff was reported as a lost hold")
+        XCTAssertFalse(rig.supervisor.isFinished)
+    }
+
+    /// The same exit with herdr's takeover reason stays a takeover.
+    func testAClientClosedByATakeoverIsReportedAndNotRetried() {
+        let closing = #"{"type":"terminal.closed","reason":"terminal attach taken over"}"#
+        let spawner = Spawner(scripts: ["read line; echo '\(closing)'"])
+        defer { spawner.terminateAll() }
+        let clock = LockedBox(Date())
+        let status = Pipe()
+        let retries = LockedBox([TimeInterval]())
+        let rig = makeSupervisor(spawner: spawner, status: status, retries: retries, clock: clock)
+
+        clock.mutate { $0 = $0.addingTimeInterval(BridgeHoldState.refusedTakeWindow + 1) }
+        rig.io.send(["type": "terminal.input", "bytes": "aGk="])
+
+        var reported = ""
+        waitUntil("the app to be told of the takeover") {
+            reported += String(decoding: readAllAvailableForTest(status.fileHandleForReading.fileDescriptor), as: UTF8.self)
+            return reported.contains(HoldLossReason.takenOver.rawValue)
+        }
+        usleep(100_000)
+        XCTAssertEqual(retries.value, [])
+        XCTAssertEqual(spawner.spawnCount, 1)
+    }
+
+    /// A handoff gives the pane a new terminal: the bridge lets the old one go
+    /// and the take after it attaches to the new one.
+    func testARetargetLetsGoAndTheNextTakeAttachesToTheNewTerminal() {
+        let spawner = Spawner(scripts: [])
+        defer { spawner.terminateAll() }
+        let supervisor = makeSupervisor(spawner: spawner).supervisor
+
+        supervisor.retarget(.init(target: "term_new", taking: false))
+        waitUntil("the old terminal's client to end") { !spawner.isRunning(0) }
+        XCTAssertEqual(spawner.spawnCount, 1, "a retarget alone took the pane")
+
+        supervisor.handle(.take)
+        waitUntil("the take to spawn a new client") { spawner.spawnCount == 2 && spawner.isRunning(1) }
+        XCTAssertEqual(spawner.targets, ["term_old", "term_new"])
+        XCTAssertFalse(supervisor.isFinished)
+    }
+
+    /// Every retry at the old terminal was refused before the new one was
+    /// known. The retarget has to bring the pane back from there too.
+    func testARetargetBringsBackAPaneWhoseRetriesRanOut() {
+        let spawner = Spawner(scripts: ["cat > \"$SINK\"", "exit 1", "exit 1", "exit 1"])
+        defer { spawner.terminateAll() }
+        let status = Pipe()
+        let supervisor = makeSupervisor(spawner: spawner, status: status).supervisor
+        supervisor.handle(.release)
+        supervisor.handle(.take)
+        waitUntil("the app to be told the hold is lost") {
+            readAllAvailableForTest(status.fileHandleForReading.fileDescriptor)
+                .split(separator: 0x0A).contains { PaneStatusChannel.parseHoldLost(Data($0)) }
+        }
+
+        supervisor.retarget(.init(target: "term_new", taking: true))
+        waitUntil("the new terminal's client") { spawner.targets.last == "term_new" && spawner.isRunning(4) }
+        XCTAssertFalse(supervisor.isFinished)
+    }
+
+    /// Another client may have the new terminal, and even a client ended at
+    /// once would have pushed it out. A take still on its way to the old one
+    /// must not go there when the app said not to take it.
+    func testATakeUnderWayNeverAttachesToATerminalTheAppDidNotTake() {
+        let spawner = Spawner(scripts: [])
+        defer { spawner.terminateAll() }
+        let stalled = DispatchSemaphore(value: 0)
+        let resume = DispatchSemaphore(value: 0)
+        let finished = DispatchSemaphore(value: 0)
+        let spawns = LockedBox(0)
+        let supervisor = makeSupervisor(spawner: spawner, beforeSpawn: {
+            spawns.mutate { $0 += 1 }
+            guard spawns.value == 2 else { return }
+            stalled.signal()
+            resume.wait()
+        }).supervisor
+        supervisor.handle(.release)
+        Thread {
+            supervisor.handle(.take)
+            finished.signal()
+        }.start()
+        XCTAssertEqual(stalled.wait(timeout: .now() + 5), .success)
+
+        supervisor.retarget(.init(target: "term_new", taking: false))
+        resume.signal()
+        XCTAssertEqual(finished.wait(timeout: .now() + 5), .success)
+        XCTAssertEqual(spawner.targets, ["term_old"])
+
+        supervisor.handle(.take)
+        waitUntil("the new terminal's client") { spawner.targets == ["term_old", "term_new"] }
+        XCTAssertFalse(supervisor.isFinished)
+    }
+
+    /// A take stalls between spawning its client and installing its pipes, and
+    /// a retarget replaces that client meanwhile. The stalled take must not
+    /// put its dead client's pipes over the new one's.
+    func testATakeOvertakenByARetargetLeavesTheNewClientsPipesAlone() {
+        let spawner = Spawner(scripts: [])
+        defer { spawner.terminateAll() }
+        let stalled = DispatchSemaphore(value: 0)
+        let resume = DispatchSemaphore(value: 0)
+        let finished = DispatchSemaphore(value: 0)
+        let installs = LockedBox(0)
+        let rig = makeSupervisor(spawner: spawner, beforeInstall: {
+            installs.mutate { $0 += 1 }
+            guard installs.value == 1 else { return }
+            stalled.signal()
+            resume.wait()
+        })
+        rig.supervisor.handle(.release)
+        Thread {
+            rig.supervisor.handle(.take)
+            finished.signal()
+        }.start()
+        XCTAssertEqual(stalled.wait(timeout: .now() + 5), .success)
+
+        rig.supervisor.retarget(.init(target: "term_new", taking: true))
+        waitUntil("the new terminal's client") { spawner.spawnCount == 3 && spawner.isRunning(2) }
+        resume.signal()
+        XCTAssertEqual(finished.wait(timeout: .now() + 5), .success)
+
+        rig.io.send(["type": "terminal.input", "bytes": "aGk="])
+        waitUntil("the new client to receive the line") { spawner.sink(2).contains("terminal.input") }
+        XCTAssertTrue(spawner.isRunning(2))
     }
 
     /// The app's take landing the instant the lost hold is let go: the lost
