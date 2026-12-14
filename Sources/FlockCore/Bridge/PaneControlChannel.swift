@@ -185,9 +185,10 @@ public final class PaneControlChannel {
     }
 
     /// Points the bridge at the pane's new herdr terminal, letting go of the
-    /// old one. Whether the line reached the FIFO whole.
-    public func retarget(to terminal: TerminalID) -> Bool {
-        send(ControlBridge.retargetCommand(terminal.rawValue), waitsForReader: false)
+    /// old one and, when `taking`, attaching to the new. Whether the line
+    /// reached the FIFO whole.
+    public func retarget(to terminal: TerminalID, taking: Bool) -> Bool {
+        send(ControlBridge.retargetCommand(.init(target: terminal.rawValue, taking: taking)), waitsForReader: false)
     }
 
     /// Tells the bridge this pane's surface just took a new grid, so it

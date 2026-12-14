@@ -403,19 +403,27 @@ public enum ControlBridge {
 
     /// Points the bridge at another herdr terminal, for a pane whose terminal
     /// a server handoff replaced. Like the hold commands, acted on here.
-    static let retargetCommandType = "flock.retarget"
-
-    static func retargetCommand(_ target: String) -> [String: Any] {
-        ["type": retargetCommandType, "target": target]
+    /// One line rather than a retarget and a take: the FIFO can drop either of
+    /// two, and a pane let go without its take would sit dead on screen.
+    struct Retarget: Equatable, Sendable {
+        let target: String
+        let taking: Bool
     }
 
-    static func parseRetargetCommand(_ line: Data) -> String? {
+    static let retargetCommandType = "flock.retarget"
+
+    static func retargetCommand(_ retarget: Retarget) -> [String: Any] {
+        ["type": retargetCommandType, "target": retarget.target, "take": retarget.taking]
+    }
+
+    static func parseRetargetCommand(_ line: Data) -> Retarget? {
         guard
             let command = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
             command["type"] as? String == retargetCommandType,
-            let target = command["target"] as? String, !target.isEmpty
+            let target = command["target"] as? String, !target.isEmpty,
+            let taking = command["take"] as? Bool
         else { return nil }
-        return target
+        return Retarget(target: target, taking: taking)
     }
 
     /// The `ServerShutdown` reasons herdr's `src/server/headless.rs` sends
@@ -651,6 +659,13 @@ final class BridgeChildSupervisor: @unchecked Sendable {
     /// driven any other way, and it is where the retry's baseline epoch, or
     /// the parked child's input, would go wrong.
     private let afterExitClassified: () -> Void
+    /// Runs between a take's spawn and its child's pipes being installed. Empty
+    /// in production, for the same reason as `afterExitClassified`.
+    private let beforeInstall: () -> Void
+    /// Held while a child's pipes are installed or parked, so a take that a
+    /// release and a newer take overtook cannot put its own pipes over theirs.
+    /// Always taken before `lock`, never inside it.
+    private let installLock = NSLock()
     private var io: BridgeIO?
     private var current: Child?
     private var hold = BridgeHoldState()
@@ -685,6 +700,7 @@ final class BridgeChildSupervisor: @unchecked Sendable {
             DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + delay, execute: work)
         },
         afterExitClassified: @escaping () -> Void = {},
+        beforeInstall: @escaping () -> Void = {},
         spawn: @escaping (PTYSize, String) -> Spawned?
     ) {
         self.target = target
@@ -692,6 +708,7 @@ final class BridgeChildSupervisor: @unchecked Sendable {
         self.now = now
         self.scheduleRetry = scheduleRetry
         self.afterExitClassified = afterExitClassified
+        self.beforeInstall = beforeInstall
         self.spawn = spawn
     }
 
@@ -724,13 +741,14 @@ final class BridgeChildSupervisor: @unchecked Sendable {
     }
 
     /// The pane has another terminal now. The client on the old one goes, and
-    /// so does any retry armed for it; the app's next take attaches to the new
-    /// one. Whether to take is the app's to say: it may be off screen.
-    func retarget(_ newTarget: String) {
+    /// so does any retry armed for it. Whether to take the new one now is the
+    /// app's to say: it may be off screen, or another client may have the pane.
+    func retarget(_ retarget: ControlBridge.Retarget) {
         lock.lock()
-        target = newTarget
+        target = retarget.target
         lock.unlock()
         release()
+        if retarget.taking { take(isRetry: false) }
     }
 
     /// The herdr child's output ended. This path only ever escalates the
@@ -793,6 +811,8 @@ final class BridgeChildSupervisor: @unchecked Sendable {
         lock.broadcast()
         lock.unlock()
         guard let child else { return }
+        installLock.lock()
+        defer { installLock.unlock() }
         // In this order: herdr is told to let the pane go while its stdin is
         // still open, the pipe then closes (which is the same detach a second
         // time, harmless), and the terminate is only the backstop for a child
@@ -834,6 +854,13 @@ final class BridgeChildSupervisor: @unchecked Sendable {
             if !superseded { retryOrGiveUp(epoch: spawnEpoch) }
             return
         }
+        beforeInstall()
+        installLock.lock()
+        defer { installLock.unlock() }
+        lock.lock()
+        let overtaken = finished || holdEpoch != spawnEpoch || current?.generation != child.generation
+        lock.unlock()
+        guard !overtaken else { return }
         // Input first, so the rearm's resize reaches the new child and not a
         // closed handle; then the output, whose generation bump makes the
         // previous handle inert.
@@ -1181,7 +1208,7 @@ final class BridgeIO: @unchecked Sendable {
     /// closure rather than a direct call into the supervisor so the FIFO's
     /// parse-and-route can be driven over a plain pipe in tests.
     private let onHold: (HoldCommand) -> Void
-    private let onRetarget: (String) -> Void
+    private let onRetarget: (ControlBridge.Retarget) -> Void
     /// Guards the two generations below and carries `serverLeft`'s wait.
     private let outputEnd = NSCondition()
     private var endedOutputGeneration = 0
@@ -1238,7 +1265,7 @@ final class BridgeIO: @unchecked Sendable {
         statusFD: Int32 = -1, outboundLimit: Int = BridgeWriteChannel.defaultLimit,
         spawnedSize: PTYSize? = nil, ptySize: (() -> PTYSize?)? = nil,
         onHold: @escaping (HoldCommand) -> Void = { _ in },
-        onRetarget: @escaping (String) -> Void = { _ in },
+        onRetarget: @escaping (ControlBridge.Retarget) -> Void = { _ in },
         onSurfaceGone: (() -> Void)? = nil,
         onPeerGone: @escaping (Int) -> Void
     ) {
@@ -1513,8 +1540,8 @@ final class BridgeIO: @unchecked Sendable {
                     onHold(hold)
                     continue
                 }
-                if let target = ControlBridge.parseRetargetCommand(line) {
-                    onRetarget(target)
+                if let retarget = ControlBridge.parseRetargetCommand(line) {
+                    onRetarget(retarget)
                     continue
                 }
                 if ControlBridge.isSizeSyncCommand(line) {

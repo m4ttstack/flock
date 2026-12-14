@@ -166,10 +166,10 @@ public protocol GhosttyPaneSurface: AnyObject, Sendable {
 
     /// herdr gave the pane a new terminal (a live handoff to another server),
     /// and the one the bridge was attached to is gone. The bridge lets go of it
-    /// and holds nothing until `takeHerdrHold()`; a hold loss recorded for the
-    /// old terminal no longer applies. False when the bridge was not reached,
-    /// and nothing changed.
-    func retarget(to terminal: TerminalID) -> Bool
+    /// and attaches to the new one, at once when `taking` and otherwise on the
+    /// next `takeHerdrHold()`. False when the bridge was not reached, and
+    /// nothing changed.
+    func retarget(to terminal: TerminalID, taking: Bool) -> Bool
 
     /// `handler` runs once if the bridge process ends on its own. The surface
     /// is then a dead terminal: nothing feeds it and nothing it is sent
@@ -184,7 +184,7 @@ public protocol GhosttyPaneSurface: AnyObject, Sendable {
 public extension GhosttyPaneSurface {
     var holdLoss: HoldLossReason? { nil }
     func rekey(to pane: PaneID) {}
-    func retarget(to terminal: TerminalID) -> Bool { true }
+    func retarget(to terminal: TerminalID, taking: Bool) -> Bool { true }
     func onBridgeEnded(_ handler: @escaping () -> Void) {}
 }
 

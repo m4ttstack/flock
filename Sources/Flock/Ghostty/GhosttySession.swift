@@ -664,11 +664,11 @@ final class GhosttySession {
         if command == .take, delivered { firstFrameLatch.markRetaking() }
     }
 
-    /// Points the bridge at the pane's new herdr terminal. A hold loss was
-    /// about the old one, so it goes once the bridge has been told.
-    func retarget(to terminal: TerminalID) -> Bool {
-        guard controlChannel?.retarget(to: terminal) == true else { return false }
-        firstFrameLatch.markRetaking()
+    /// Points the bridge at the pane's new herdr terminal, and takes it when
+    /// `taking`.
+    func retarget(to terminal: TerminalID, taking: Bool) -> Bool {
+        guard controlChannel?.retarget(to: terminal, taking: taking) == true else { return false }
+        if taking { firstFrameLatch.markRetaking() }
         return true
     }
 

@@ -836,16 +836,15 @@ public final class SessionViewModel {
 
     /// Reattaches `pane`'s surface when herdr reports the pane on another
     /// terminal than the one its bridge is on. A live handoff does that to
-    /// every pane at once, and ends every bridge's client with the old server,
-    /// so the pane is taken even where another client had taken it over: that
-    /// client's terminal is gone too.
+    /// every pane at once, and ends every bridge's client with the old server.
+    /// A pane another client took over is only pointed at its new terminal: as
+    /// in `takeHerdrHold()`, it stays with that client until the user takes it.
     private func retargetSurface(_ pane: PaneID) {
         guard let surface = ghosttySurfaces[pane], let identity = surfaceIdentities[pane],
               let old = identity.terminal, let new = fullModel?.panes[pane]?.terminalID, new != old,
-              surface.retarget(to: new)
+              surface.retarget(to: new, taking: herdrHoldIntent == .take && surface.holdLoss != .takenOver)
         else { return }
         identity.terminal = new
-        if herdrHoldIntent == .take { surface.takeHerdrHold() }
         Self.holdLog.log("pane \(pane.rawValue, privacy: .public) moved to a new terminal")
     }
 

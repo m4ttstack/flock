@@ -976,7 +976,7 @@ final class ControlBridgeTests: XCTestCase {
         let control = Pipe()
         let herdrIn = Pipe()
         let held = LockedBox([HoldCommand]())
-        let targets = LockedBox([String]())
+        let targets = LockedBox([ControlBridge.Retarget]())
         let io = BridgeIO(
             herdrInFD: herdrIn.fileHandleForWriting.fileDescriptor,
             stdinFD: Pipe().fileHandleForReading.fileDescriptor,
@@ -989,7 +989,7 @@ final class ControlBridgeTests: XCTestCase {
         defer { io.close() }
         io.startControlPipe(fd: control.fileHandleForReading.fileDescriptor, closeOnCancel: false)
 
-        control.fileHandleForWriting.write(ControlBridge.encodeLine(ControlBridge.retargetCommand("term_new"))!)
+        control.fileHandleForWriting.write(ControlBridge.encodeLine(ControlBridge.retargetCommand(.init(target: "term_new", taking: true)))!)
         control.fileHandleForWriting.write(ControlBridge.encodeLine(HoldCommand.release.json)!)
         control.fileHandleForWriting.write(ControlBridge.encodeLine(HoldCommand.take.json)!)
         control.fileHandleForWriting.write(ControlBridge.encodeLine(["type": "terminal.input", "bytes": "aGk="])!)
@@ -1002,7 +1002,7 @@ final class ControlBridgeTests: XCTestCase {
         let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(try XCTUnwrap(lines.first))) as? [String: Any])
         XCTAssertEqual(object["type"] as? String, "terminal.input")
         XCTAssertEqual(held.value, [.release, .take])
-        XCTAssertEqual(targets.value, ["term_new"])
+        XCTAssertEqual(targets.value, [.init(target: "term_new", taking: true)])
     }
 
     /// herdr's own closing lines (`ServerShutdown` in its `src/server`): only
