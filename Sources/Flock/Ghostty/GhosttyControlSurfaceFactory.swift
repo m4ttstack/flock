@@ -223,6 +223,10 @@ final class GhosttySessionSurfaceHandle: GhosttyPaneSurface, @unchecked Sendable
         session.sendHold(.take)
     }
 
+    func retarget(to terminal: TerminalID) -> Bool {
+        session.retarget(to: terminal)
+    }
+
     var hasFirstFrame: Bool { session.hasFirstFrame }
 
     var holdLoss: HoldLossReason? { session.firstFrameLatch.holdLoss }

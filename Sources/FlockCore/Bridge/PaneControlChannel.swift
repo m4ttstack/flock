@@ -184,6 +184,12 @@ public final class PaneControlChannel {
         send(command.json, waitsForReader: false)
     }
 
+    /// Points the bridge at the pane's new herdr terminal, letting go of the
+    /// old one. Whether the line reached the FIFO whole.
+    public func retarget(to terminal: TerminalID) -> Bool {
+        send(ControlBridge.retargetCommand(terminal.rawValue), waitsForReader: false)
+    }
+
     /// Tells the bridge this pane's surface just took a new grid, so it
     /// relays the PTY's size (see `ControlBridge.sizeSyncCommandType`). Sent
     /// on a real grid change only, and carrying no size: what reaches herdr

@@ -195,13 +195,14 @@ public enum ControlBridge {
         // at whatever the PTY reports right then: the size herdr is told still
         // comes only from this process's own tty.
         let supervisor = BridgeChildSupervisor(
+            target: options.target,
             ptySize: { spawnSize(ptyWinsize: currentWinSize(fd: STDIN_FILENO)) },
-            spawn: { size in
+            spawn: { size, target in
                 let proc = Process()
                 proc.executableURL = executableURL
                 // Target before flags: herdr's CLI mis-parses a leading
                 // `--takeover` as an unknown option.
-                proc.arguments = childArgv(target: options.target, cols: size.cols, rows: size.rows)
+                proc.arguments = childArgv(target: target, cols: size.cols, rows: size.rows)
                 proc.environment = processEnv
                 let toHerdr = Pipe()
                 let fromHerdr = Pipe()
@@ -237,6 +238,7 @@ public enum ControlBridge {
         let io = BridgeIO(
             herdrInFD: -1, statusFD: statusFD, spawnedSize: first.size,
             onHold: { supervisor.handle($0) },
+            onRetarget: { supervisor.retarget($0) },
             onSurfaceGone: { supervisor.shutdown() },
             onPeerGone: { generation in supervisor.herdrOutputEnded(generation: generation) }
         )
@@ -397,6 +399,42 @@ public enum ControlBridge {
             let type = command["type"] as? String
         else { return nil }
         return HoldCommand(rawValue: type)
+    }
+
+    /// Points the bridge at another herdr terminal, for a pane whose terminal
+    /// a server handoff replaced. Like the hold commands, acted on here.
+    static let retargetCommandType = "flock.retarget"
+
+    static func retargetCommand(_ target: String) -> [String: Any] {
+        ["type": retargetCommandType, "target": target]
+    }
+
+    static func parseRetargetCommand(_ line: Data) -> String? {
+        guard
+            let command = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+            command["type"] as? String == retargetCommandType,
+            let target = command["target"] as? String, !target.isEmpty
+        else { return nil }
+        return target
+    }
+
+    /// The `ServerShutdown` reasons herdr's `src/server/headless.rs` sends
+    /// when the server itself goes away: a live handoff, and a stop. Every
+    /// other reason is about this one client or its terminal.
+    private static let serverLeftReasons: Set<String> = [
+        "live update in progress; reconnect after handoff completes",
+        "server is shutting down",
+    ]
+
+    /// Whether a herdr output line is the client's `terminal.closed` record
+    /// for a server that went away.
+    static func saysServerLeft(_ line: Data) -> Bool {
+        guard
+            let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+            object["type"] as? String == "terminal.closed",
+            let reason = object["reason"] as? String
+        else { return false }
+        return serverLeftReasons.contains(reason)
     }
 
     /// The NDJSON line for one control-channel object, or nil if it cannot
@@ -601,7 +639,8 @@ final class BridgeChildSupervisor: @unchecked Sendable {
     /// about which child to watch, so a wakeup posted for a child the watcher
     /// has already picked up must not be able to satisfy a later wait.
     private let lock = NSCondition()
-    private let spawn: (PTYSize) -> Spawned?
+    private var target: String
+    private let spawn: (PTYSize, String) -> Spawned?
     private let ptySize: () -> PTYSize
     private let now: () -> Date
     private let scheduleRetry: (TimeInterval, @escaping () -> Void) -> Void
@@ -639,14 +678,16 @@ final class BridgeChildSupervisor: @unchecked Sendable {
     private let done = DispatchSemaphore(value: 0)
 
     init(
+        target: String,
         ptySize: @escaping () -> PTYSize,
         now: @escaping () -> Date = Date.init,
         scheduleRetry: @escaping (TimeInterval, @escaping () -> Void) -> Void = { delay, work in
             DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + delay, execute: work)
         },
         afterExitClassified: @escaping () -> Void = {},
-        spawn: @escaping (PTYSize) -> Spawned?
+        spawn: @escaping (PTYSize, String) -> Spawned?
     ) {
+        self.target = target
         self.ptySize = ptySize
         self.now = now
         self.scheduleRetry = scheduleRetry
@@ -680,6 +721,16 @@ final class BridgeChildSupervisor: @unchecked Sendable {
         case .release: release()
         case .take: take(isRetry: false)
         }
+    }
+
+    /// The pane has another terminal now. The client on the old one goes, and
+    /// so does any retry armed for it; the app's next take attaches to the new
+    /// one. Whether to take is the app's to say: it may be off screen.
+    func retarget(_ newTarget: String) {
+        lock.lock()
+        target = newTarget
+        lock.unlock()
+        release()
     }
 
     /// The herdr child's output ended. This path only ever escalates the
@@ -797,7 +848,10 @@ final class BridgeChildSupervisor: @unchecked Sendable {
     /// overtook it rather than being installed.
     private func spawnChild(fromTake: Bool, epoch: Int) -> Child? {
         let size = ptySize()
-        guard let spawned = spawn(size) else { return nil }
+        lock.lock()
+        let target = self.target
+        lock.unlock()
+        guard let spawned = spawn(size, target) else { return nil }
         let owner = BridgeChildOwner(process: spawned.process)
         lock.lock()
         guard epoch == holdEpoch, !finished else {
@@ -874,6 +928,11 @@ final class BridgeChildSupervisor: @unchecked Sendable {
         return finished
     }
 
+    /// How long an exited child's output may take to end, before its closing
+    /// line is taken as missing. The pipe's end follows the exit at once; the
+    /// bound is for an output something else still holds open.
+    private static let closingLineWait: TimeInterval = 0.5
+
     private func watchChildren() {
         lock.lock()
         var watched = current
@@ -881,6 +940,8 @@ final class BridgeChildSupervisor: @unchecked Sendable {
         while let child = watched {
             child.process.waitUntilExit()
             let exitedAt = now()
+            let attached = exitedAt.timeIntervalSince(child.startedAt) >= BridgeHoldState.refusedTakeWindow
+            let serverLeft = attached && (io?.serverLeft(waitingAtMost: Self.closingLineWait) ?? false)
             lock.lock()
             if finished {
                 lock.unlock()
@@ -915,6 +976,17 @@ final class BridgeChildSupervisor: @unchecked Sendable {
             // child's park would then close that child's input instead.
             if reading == .refusedTake {
                 _ = hold.release()
+                expectedOutputGeneration = 0
+                io?.swapHerdrInput(to: nil)
+                lock.unlock()
+                afterExitClassified()
+                retryOrGiveUp(epoch: child.epoch)
+            } else if reading == .lost, serverLeft {
+                // Nobody has the pane, so it is tried again at once. A handoff
+                // that failed left its terminal where it was; one that landed
+                // gave it a new one, which the app's retarget names.
+                _ = hold.release()
+                failedTakes = 0
                 expectedOutputGeneration = 0
                 io?.swapHerdrInput(to: nil)
                 lock.unlock()
@@ -1109,6 +1181,11 @@ final class BridgeIO: @unchecked Sendable {
     /// closure rather than a direct call into the supervisor so the FIFO's
     /// parse-and-route can be driven over a plain pipe in tests.
     private let onHold: (HoldCommand) -> Void
+    private let onRetarget: (String) -> Void
+    /// Guards the two generations below and carries `serverLeft`'s wait.
+    private let outputEnd = NSCondition()
+    private var endedOutputGeneration = 0
+    private var serverLeftGeneration = 0
     private let writeLock = NSLock()
     /// Guards `stdoutFD` writes AND `herdrOutputGeneration` together (see
     /// `startHerdrOutput`): every write checks the generation it was
@@ -1161,11 +1238,13 @@ final class BridgeIO: @unchecked Sendable {
         statusFD: Int32 = -1, outboundLimit: Int = BridgeWriteChannel.defaultLimit,
         spawnedSize: PTYSize? = nil, ptySize: (() -> PTYSize?)? = nil,
         onHold: @escaping (HoldCommand) -> Void = { _ in },
+        onRetarget: @escaping (String) -> Void = { _ in },
         onSurfaceGone: (() -> Void)? = nil,
         onPeerGone: @escaping (Int) -> Void
     ) {
         let surfaceGone = onSurfaceGone ?? { onPeerGone(0) }
         self.onHold = onHold
+        self.onRetarget = onRetarget
         self.onSurfaceGone = surfaceGone
         self.herdrInFD = herdrInFD
         self.stdinFD = stdinFD
@@ -1434,6 +1513,10 @@ final class BridgeIO: @unchecked Sendable {
                     onHold(hold)
                     continue
                 }
+                if let target = ControlBridge.parseRetargetCommand(line) {
+                    onRetarget(target)
+                    continue
+                }
                 if ControlBridge.isSizeSyncCommand(line) {
                     syncPTYSize()
                     continue
@@ -1478,6 +1561,10 @@ final class BridgeIO: @unchecked Sendable {
             let data = handle.availableData
             if data.isEmpty {
                 handle.readabilityHandler = nil
+                outputEnd.lock()
+                endedOutputGeneration = max(endedOutputGeneration, generation)
+                outputEnd.broadcast()
+                outputEnd.unlock()
                 stdoutLock.lock()
                 let stillCurrent = herdrOutputGeneration == generation
                 stdoutLock.unlock()
@@ -1507,6 +1594,12 @@ final class BridgeIO: @unchecked Sendable {
                 }
                 if ControlBridge.acceptsHostTheme(line) {
                     hostThemeAccepted(generation: generation)
+                    continue
+                }
+                if ControlBridge.saysServerLeft(line) {
+                    outputEnd.lock()
+                    serverLeftGeneration = generation
+                    outputEnd.unlock()
                     continue
                 }
                 if let sequence = ControlBridge.clipboardSequence(line) {
@@ -1568,6 +1661,18 @@ final class BridgeIO: @unchecked Sendable {
         stdoutLock.lock()
         defer { stdoutLock.unlock() }
         statusChannel.write(payload)
+    }
+
+    /// Whether the installed herdr output closed because the server went away.
+    /// A child's exit can be seen before its last line is read, so this waits
+    /// for that output to end first.
+    func serverLeft(waitingAtMost timeout: TimeInterval) -> Bool {
+        let generation = currentHerdrOutputGeneration
+        let deadline = Date().addingTimeInterval(timeout)
+        outputEnd.lock()
+        defer { outputEnd.unlock() }
+        while endedOutputGeneration < generation, outputEnd.wait(until: deadline) {}
+        return serverLeftGeneration == generation
     }
 
     /// Makes the installed herdr output inert, as a newer one would: its
